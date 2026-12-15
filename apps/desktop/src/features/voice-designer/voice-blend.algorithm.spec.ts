@@ -54,7 +54,7 @@ describe('recipeFromDesign', () => {
 
 describe('recipeFileName', () => {
   it('makes a safe file name', () => {
-    expect(recipeFileName('verogic Narrator!')).toBe('verogic-narrator.json')
-    expect(recipeFileName('  ')).toBe('voice.json')
+    expect(recipeFileName('verogic Narrator!')).toBe('verogic-narrator.voigic')
+    expect(recipeFileName('  ')).toBe('voice.voigic')
   })
 })

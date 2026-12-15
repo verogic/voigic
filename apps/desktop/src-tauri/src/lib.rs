@@ -1,14 +1,17 @@
 //! The Rust side of the voigic desktop app: the native menu, the navigation guard, the runtimes
-//! (doctor, installs, device check), the voice designer and the narration commands.
+//! (doctor, installs, device check), the voice designer, the narration commands and the recipe
+//! files that the system asks voigic to open.
 
 mod features;
 
 use features::app_menu::setup_app_menu;
 use features::engine::Engine;
+use features::launch_files::{receive_launch_files, recipe_paths, take_launch_files, LaunchFiles};
 use features::narration::{narration_handler, NarrationStore};
 use features::navigation_guard::navigation_guard;
 use features::runtimes::{runtimes_handler, InstallState};
 use features::voice_designer::voice_designer_handler;
+use tauri::Manager;
 
 /// Starts the voigic window and runs until the user closes it.
 ///
@@ -17,15 +20,25 @@ use features::voice_designer::voice_designer_handler;
 /// Panics when Tauri cannot start the application.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
+        // First, so that a second start stops before it opens a window.
+        .plugin(tauri_plugin_single_instance::init(
+            |app, arguments, _folder| {
+                receive_launch_files(app, recipe_paths(arguments.into_iter().skip(1)));
+            },
+        ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(navigation_guard())
         .manage(Engine::default())
         .manage(InstallState::default())
         .manage(NarrationStore::default())
+        .manage(LaunchFiles::default())
         .setup(|app| {
             setup_app_menu(app.handle())?;
+            // Windows and Linux give a double-clicked file as an argument.
+            app.state::<LaunchFiles>()
+                .add(recipe_paths(std::env::args().skip(1)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -44,7 +57,19 @@ pub fn run() {
             narration_handler::narration_tools,
             narration_handler::read_text_file,
             narration_handler::write_pronunciations_file,
+            take_launch_files,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running the Tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building the Tauri application");
+    app.run(|_app, _event| {
+        // macOS gives a double-clicked file as an event, also while voigic starts.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Opened { urls } = _event {
+            let paths = urls
+                .into_iter()
+                .filter_map(|url| url.to_file_path().ok())
+                .map(|path| path.to_string_lossy().into_owned());
+            receive_launch_files(_app, recipe_paths(paths));
+        }
+    });
 }

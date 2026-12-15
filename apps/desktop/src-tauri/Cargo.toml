@@ -19,6 +19,8 @@ serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
+# A second start (a double-click on a recipe) hands its files to the open window.
+tauri-plugin-single-instance = "2"
 voigic-core = { path = "../../../libs/core" }
 
 # The app is built on its own, with its own Cargo.lock and a target directory

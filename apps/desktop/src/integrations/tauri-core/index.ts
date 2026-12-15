@@ -3,6 +3,7 @@ export {
   callCoreBytes,
   onFilesDropped,
   onInstallProgress,
+  onLaunchFiles,
   onMenuCommand,
   onNarrationProgress,
   pickFolder,
@@ -13,6 +14,7 @@ export {
   pickScriptToOpen,
   setWindowTheme,
   setWindowTitle,
+  takeLaunchFiles,
 } from './core.client'
 export type { BrowserCore } from './core.client'
 export type {

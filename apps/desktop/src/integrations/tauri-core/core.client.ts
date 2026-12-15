@@ -90,6 +90,28 @@ export async function onMenuCommand (onCommand: (command: MenuCommand) => void):
 }
 
 /**
+ * Takes the recipe files that the system asked voigic to open (a double-click, "Open with"), which
+ * wait until the window is ready. Each file is given once.
+ *
+ * @returns The paths, oldest first. In a browser there are none.
+ */
+export async function takeLaunchFiles (): Promise<string[]> {
+  return isTauri() ? await invoke<string[]>('take_launch_files') : []
+}
+
+/**
+ * Listens to recipe files that the system asks the open window to open.
+ *
+ * @param onFiles - Called with the paths, oldest first.
+ * @returns A function that stops listening.
+ */
+export async function onLaunchFiles (onFiles: (paths: string[]) => void): Promise<UnlistenFn> {
+  if (!isTauri()) return () => {}
+
+  return await listen('launch-files', () => { void takeLaunchFiles().then(onFiles) })
+}
+
+/**
  * Listens to files that the user drops on the window. The web view never opens them.
  *
  * @param onFiles - Called with the paths of the dropped files.
@@ -115,8 +137,11 @@ export async function onNarrationProgress (onProgress: (progress: NarrationProgr
   return await listen<NarrationProgress>('narration-progress', ({ payload }) => { onProgress(payload) })
 }
 
-/** The file filter of voice recipes in the open and save dialogs. */
-const RECIPE_FILTER = [{ name: 'voigic voice recipe', extensions: ['json'] }]
+/** The file filter of voice recipes in the open dialog: `.voigic`, and `.json` for older recipes. */
+const RECIPE_OPEN_FILTER = [{ name: 'voigic voice recipe', extensions: ['voigic', 'json'] }]
+
+/** The file filter of voice recipes in the save dialog. */
+const RECIPE_SAVE_FILTER = [{ name: 'voigic voice recipe', extensions: ['voigic'] }]
 
 /**
  * Gives the native window frame a light or a dark theme, or the system's theme.
@@ -143,7 +168,7 @@ export async function setWindowTitle (title: string): Promise<void> {
  * @returns The path, or `null` when the user cancelled.
  */
 export async function pickRecipeToOpen (): Promise<string | null> {
-  return isTauri() ? (await open({ multiple: false, directory: false, filters: RECIPE_FILTER })) : null
+  return isTauri() ? (await open({ multiple: false, directory: false, filters: RECIPE_OPEN_FILTER })) : null
 }
 
 /**
@@ -153,7 +178,7 @@ export async function pickRecipeToOpen (): Promise<string | null> {
  * @returns The path, or `null` when the user cancelled.
  */
 export async function pickRecipeToSave (suggestedName: string): Promise<string | null> {
-  return isTauri() ? (await save({ defaultPath: suggestedName, filters: RECIPE_FILTER })) : null
+  return isTauri() ? (await save({ defaultPath: suggestedName, filters: RECIPE_SAVE_FILTER })) : null
 }
 
 /**

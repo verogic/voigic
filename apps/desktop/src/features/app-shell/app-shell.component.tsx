@@ -2,11 +2,11 @@ import { Alert, Badge, Button, Spinner, StatusBar, Tabs, TabsContent, TabsList, 
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 
-import { callCore, onFilesDropped, onMenuCommand, setWindowTitle, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
+import { callCore, onFilesDropped, onLaunchFiles, onMenuCommand, setWindowTitle, takeLaunchFiles, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
 import { NarrationView, useNarration } from '../narration'
 import { SettingsDialog } from '../settings'
 import { SetupWizard } from '../setup'
-import { useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
+import { isRecipeFile, useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
 import { APP_SHELL_CONTENT as CONTENT } from './app-shell.content'
 import { menuShortcut } from './menu-shortcut.algorithm'
 
@@ -60,10 +60,6 @@ export function VoigicApp (): JSX.Element {
     }
   }, [])
 
-  useEffect(() => {
-    void startEngine().then((ready) => { setView(ready ? 'designer' : 'setup') })
-  }, [startEngine])
-
   const actionsRef = useRef<{ command: (id: MenuCommand) => void, drop: (path: string) => void, dropScript: (path: string) => void }>({ command: () => {}, drop: () => {}, dropScript: () => {} })
   actionsRef.current = {
     command: (id) => {
@@ -95,6 +91,20 @@ export function VoigicApp (): JSX.Element {
     },
   }
 
+  // A recipe that the system asked voigic to open waits until the engine is ready.
+  const openLaunchFiles = useCallback(async () => {
+    const files = await takeLaunchFiles()
+    const recipe = files.at(-1)
+    if (recipe !== undefined) actionsRef.current.drop(recipe)
+  }, [])
+
+  useEffect(() => {
+    void startEngine().then((ready) => {
+      setView(ready ? 'designer' : 'setup')
+      if (ready) void openLaunchFiles()
+    })
+  }, [startEngine, openLaunchFiles])
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       const id = menuShortcut(event)
@@ -104,8 +114,12 @@ export function VoigicApp (): JSX.Element {
     }
     addEventListener('keydown', onKey)
     const stopMenu = onMenuCommand((id) => { actionsRef.current.command(id) })
+    const stopLaunch = onLaunchFiles((paths) => {
+      const recipe = paths.at(-1)
+      if (recipe !== undefined) actionsRef.current.drop(recipe)
+    })
     const stopDrop = onFilesDropped((paths) => {
-      const recipe = paths.find((path) => path.toLowerCase().endsWith('.json'))
+      const recipe = paths.find(isRecipeFile)
       const script = paths.find((path) => /\.(?:txt|md|markdown)$/i.test(path))
       if (recipe !== undefined) actionsRef.current.drop(recipe)
       else if (script !== undefined) actionsRef.current.dropScript(script)
@@ -115,12 +129,13 @@ export function VoigicApp (): JSX.Element {
       removeEventListener('keydown', onKey)
       void stopMenu.then((unlisten) => { unlisten() })
       void stopDrop.then((unlisten) => { unlisten() })
+      void stopLaunch.then((unlisten) => { unlisten() })
     }
   }, [])
 
   const leaveSetup = (): void => {
     setView('designer')
-    void startEngine()
+    void startEngine().then(openLaunchFiles)
   }
 
   return (

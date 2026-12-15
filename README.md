@@ -70,7 +70,7 @@ voigic narrate --recipe docs/examples/verogic-narrator.json --script docs/exampl
 
 This writes `intro.wav`, `intro.vtt`, `intro.srt`, `intro.txt` and `intro.timing.json` beside the script, and `intro.mp3` with `--mp3` when FFmpeg is present. [docs/narration.md](docs/narration.md) has the script rules, the pronunciation list and the file formats.
 
-The output of `speak` is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema.
+The output of `speak` is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema. The window saves recipes as `.voigic` files, and the installers make a double-click on one open it in voigic (in the open window when voigic runs already). The window and the CLI also open recipes saved as `.json`.
 
 ## Desktop app
 

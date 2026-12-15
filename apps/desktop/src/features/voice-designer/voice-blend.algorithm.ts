@@ -1,4 +1,5 @@
 import { VOICE_RECIPE_FORMAT, type BlendEntry, type VoiceLanguage, type VoiceRecipe } from '@voigic/recipe-format'
+import { RECIPE_EXTENSION } from './recipe-file.policy'
 
 /** The weight of each voice, from 0 (not in the blend) to 1. */
 export type VoiceBlend = Readonly<Record<string, number>>
@@ -110,10 +111,10 @@ export function designFromRecipe (recipe: VoiceRecipe): DesignedVoice {
  * A file name for a recipe, from its name.
  *
  * @param name - The recipe's name.
- * @returns A name such as `verogic-narrator.json`.
+ * @returns A name such as `verogic-narrator.voigic`.
  */
 export function recipeFileName (name: string): string {
   const slug = name.toLowerCase().normalize('NFKD').replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-|-$/g, '')
 
-  return `${slug === '' ? 'voice' : slug}.json`
+  return `${slug === '' ? 'voice' : slug}.${RECIPE_EXTENSION}`
 }

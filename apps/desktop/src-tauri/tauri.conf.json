@@ -43,6 +43,17 @@
     "category": "Video",
     "shortDescription": "Design a voice once, then narrate with it on your own computer.",
     "longDescription": "voigic blends Kokoro's voices into a voice recipe that gives the same sound on any computer, and narrates scripts with it. It runs on your own computer, with no account.",
+    "fileAssociations": [
+      {
+        "ext": [
+          "voigic"
+        ],
+        "name": "voigic voice recipe",
+        "description": "voigic voice recipe",
+        "role": "Editor",
+        "mimeType": "application/x-voigic-recipe"
+      }
+    ],
     "homepage": "https://github.com/verogic/voigic",
     "license": "MIT",
     "licenseFile": "../../../LICENSE",

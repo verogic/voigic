@@ -6,6 +6,7 @@ import { playWav, stopPlayback } from '../../shared/audio-playback'
 import { surpriseBlend } from './surprise-blend.algorithm'
 import { designFromRecipe, recipeFileName, recipeFromDesign, withWeight, type DesignedVoice, type VoiceBlend } from './voice-blend.algorithm'
 import { VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
+import { recipeNameOfFile } from './recipe-file.policy'
 
 /** The two slots of the A/B comparison. */
 export type CompareSlot = 'A' | 'B'
@@ -124,7 +125,7 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     const target = asNew || file === null ? await pickRecipeToSave(recipeFileName(recipe.name)) : file
     if (target === null) return
     const fileName = target.split(/[\\/]/).pop() ?? target
-    const name = fileName.replace(/\.json$/i, '')
+    const name = recipeNameOfFile(fileName)
     try {
       await callCore('write_recipe_file', { path: target, recipe: { ...recipe, name } })
       setVoice((current) => ({ ...current, name }))
