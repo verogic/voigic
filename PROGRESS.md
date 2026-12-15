@@ -1,14 +1,14 @@
 # Progress
 
-Last update: 2026-12-15 (milestone 1). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
+Last update: 2026-12-15 (milestone 2). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
 
 ## Milestones
 
 | # | Milestone | Status | Done when |
 |---|---|---|---|
 | 0 | Workspace | **done** (2026-12-15) | The repository exists with smith, CI, the slices empty, the ADRs, PROGRESS.md and licences.md |
-| 1 | Speak from the command line | **built, one check open** | `voigic speak --recipe r.json "text"` writes a WAV that matches kokoro-onnx for the same blend |
-| 2 | Installs | to do | `voigic doctor` and `voigic install` fetch the model, the voices and espeak-ng with pinned hashes and consent, on Windows |
+| 1 | Speak from the command line | **done** (2026-12-15) | `voigic speak --recipe r.json "text"` writes a WAV that matches kokoro-onnx for the same blend |
+| 2 | Installs | **done** (2026-12-15) | `voigic doctor` and `voigic install` fetch the model, the voices and espeak-ng with pinned hashes and consent, on Windows |
 | 3 | Voice designer | to do | The desktop app blends voices, plays the test sentence, compares A/B and saves recipes. The device check catches silent output |
 | 4 | Narration | to do | Script to blocks, pauses, the pronunciation list, export of WAV, WebVTT, SRT, transcript and timing JSON |
 | 5 | Bridge | to do | `website/videos` narrates with a voigic recipe. Both pargic videos render with the new voice |
@@ -22,11 +22,13 @@ Last update: 2026-12-15 (milestone 1). The plan is the founder's `apps/voigic/de
 - Milestone 1 (2026-12-15), built: `voigic speak --recipe r.json "text"` writes a 16-bit PCM WAV. Slices in `libs/core`: `voice_recipe` (read, validate, normalise), `voice_blend` (`.npz` voice file, weighted sum in `f32`), `speak` (phonemizer 3.6 punctuation rules, Kokoro vocabulary, style row, librosa trim), `export` (WAV as libsndfile 1.2 writes it), `integrations/espeak_ng` (the program, one call for each chunk), `integrations/onnx_runtime` (`ort` with `load-dynamic`, ADR 0008). `libs/recipe-format` has the TypeScript types and the JSON schema of the recipe. ADRs 0008 and 0009.
 - Measured: for the same phonemes, the samples equal kokoro-onnx 0.6.1 exactly (difference 0) in the three golden cases (`libs/core/tests/golden`, en-gb, en-us, pt-br, 1 to 3 voices, speeds 0.9 to 1.2). A whole `voigic speak` WAV was byte-identical to kokoro-onnx plus `soundfile.write(..., "PCM_16")`. The phonemes equal phonemizer for 18 test sentences out of 18, with espeak-ng's library behind a stand-in program.
 
+- Milestone 1, closed: with the real espeak-ng 1.52.0 program both golden tests pass. An extracted espeak-ng needs `--path` to its data folder, so `EspeakNg::find` passes the folder beside the program when it holds `espeak-ng-data`.
+- Milestone 2 (2026-12-15): `voigic install <kokoro|onnxruntime|espeak-ng|all> [--yes] [--from <folder>] [--plan] [--json]` and `voigic doctor [--speak] [--json]`. Core slices `runtime_install` (pins, consent, curl download with progress and stop, sha256, zip and MSI extraction, `~/.voigic/runtimes`) and `doctor` (one search order for every runtime, report, device check with a silence policy). `speak` uses the same search. Verified on Windows 11 x64: the three runtimes installed from the official addresses, `doctor --speak` passed (1.37 s of audio, peak 0.72), and the golden tests are bit-identical with the downloaded ONNX Runtime and espeak-ng.
+
 ## Remaining
 
-- Milestone 1, open check: run with the real espeak-ng program (`cargo test -p voigic-core --test golden_speech_test -- --ignored phonemes`). espeak-ng is not on this computer yet. If its phonemes differ from the library's, record the differences and decide.
-- Milestone 2 is next after that.
-- The repository is local only. No GitHub repository and no push yet: the founder decides.
+- Milestone 3 (voice designer and first-start wizard) is next.
+- GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.
 - Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). Until an npm release knows voigic, the window uses `data-hue="pink"`.
 - The Jest projects run with `--passWithNoTests`: `libs/recipe-format` holds types and a schema only, and the desktop app has no screen yet.
 - The window was built but not opened (`npm run tauri dev`).
@@ -38,4 +40,9 @@ Last update: 2026-12-15 (milestone 1). The plan is the founder's `apps/voigic/de
 - MIT is proposed, not final (ADR 0003). A lawyer checks the espeak-ng reading before milestone 6 (ADR 0007).
 - A block longer than 510 phonemes is refused, not split. Narration (milestone 4) splits scripts into sentences.
 - `voigic speak` writes 16-bit PCM like the website's `speak-kokoro.py` (`floor(x * 32768)`, as libsndfile 1.2), so its files can replace the old ones.
+- ONNX Runtime is a pinned download too (1.32.0, the version kokoro-onnx used for the golden samples), not only espeak-ng and the model. Without it nothing speaks.
+- The espeak-ng MSI is extracted with `msiexec /a`, not installed: no administrator rights, no registry entry. winget stays as the "show me the command" choice.
+- Downloads use the `curl` that Windows includes, as loomgic does; progress comes from the size of the file being written.
+- Search order for every runtime: named, environment variable, `~/.voigic/runtimes`, then the computer's own copy.
+- The device check counts audio as silent when its peak is under 0.001 or a sample is not a number.
 - The golden tests are `#[ignore]` (they need the 325 MB model); CI runs the unit tests only.

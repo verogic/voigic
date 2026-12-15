@@ -1,18 +1,14 @@
 use std::io::Read;
-use std::path::PathBuf;
 use std::process::ExitCode;
 
+use voigic_core::features::doctor::{locate_runtimes, RuntimeOverrides};
 use voigic_core::features::export::write_wav;
-use voigic_core::features::speak::{Speaker, SpeakerFiles, Speech};
+use voigic_core::features::runtime_install::home_folder;
+use voigic_core::features::speak::{Speaker, Speech};
 use voigic_core::features::voice_recipe::read_voice_recipe;
-use voigic_core::integrations::espeak_ng::EspeakNg;
-use voigic_core::integrations::onnx_runtime::find_onnx_runtime;
 
 use super::parse_speak_arguments_algorithm::parse_speak_arguments;
 use super::speak_arguments_contract::SpeakArguments;
-
-/// The environment variable that names the model folder.
-const MODEL_DIR_ENV: &str = "VOIGIC_MODEL_DIR";
 
 /// Runs `voigic speak`: reads the recipe, speaks the text and writes the WAV file.
 ///
@@ -58,38 +54,19 @@ fn speak(parsed: &SpeakArguments) -> Result<Speech, String> {
     } else {
         parsed.text.clone()
     };
-    let model = model_folder(parsed)?;
-    let files = SpeakerFiles {
-        model: model.join("kokoro-v1.0.onnx"),
-        voices: model.join("voices-v1.0.bin"),
-        onnx_runtime: find_onnx_runtime(parsed.onnx_runtime.as_deref())
-            .map_err(|e| e.to_string())?,
-        espeak: EspeakNg::find(parsed.espeak_ng.as_deref()).map_err(|e| e.to_string())?,
+    let overrides = RuntimeOverrides {
+        model_folder: parsed.model.clone(),
+        onnx_runtime: parsed.onnx_runtime.clone(),
+        espeak_ng: parsed.espeak_ng.clone(),
     };
+    let files = locate_runtimes(home_folder().as_deref(), &overrides)
+        .speaker_files()
+        .map_err(|e| e.to_string())?;
     let mut speaker = Speaker::open(files).map_err(|e| e.to_string())?;
     let speech = speaker.speak(&text, &recipe).map_err(|e| e.to_string())?;
     write_wav(&parsed.out, &speech.samples, speech.sample_rate)
         .map_err(|e| format!("cannot write {}: {e}", parsed.out.display()))?;
     Ok(speech)
-}
-
-/// The model folder: `--model`, then the environment variable, then the folder that
-/// `voigic install` will use (milestone 2).
-fn model_folder(parsed: &SpeakArguments) -> Result<PathBuf, String> {
-    let folder = parsed
-        .model
-        .clone()
-        .or_else(|| std::env::var_os(MODEL_DIR_ENV).map(PathBuf::from))
-        .or_else(|| std::env::home_dir().map(|home| home.join(".voigic/runtimes/kokoro/1.0")))
-        .ok_or("no model folder: name it with --model or VOIGIC_MODEL_DIR")?;
-    if folder.join("kokoro-v1.0.onnx").is_file() {
-        Ok(folder)
-    } else {
-        Err(format!(
-            "the model folder {} has no kokoro-v1.0.onnx: name it with --model or {MODEL_DIR_ENV}",
-            folder.display()
-        ))
-    }
 }
 
 fn report_success(parsed: &SpeakArguments, speech: &Speech) {

@@ -1,45 +1,53 @@
 # Installing what voigic needs
 
-**Status: planned.** Milestone 2 builds the installs for the command line, milestone 3 for the window. Only "What `voigic speak` finds today" works now. The design copies loomgic's `docs/installing.md` and its `runtime_install` slice (ADR 0005).
+**Status: works on Windows from the command line (milestone 2).** The window's first-start wizard comes in milestone 3 and uses the same core. The design copies loomgic's `docs/installing.md` and its `runtime_install` slice (ADR 0005).
 
-**The rule.** The voigic installer holds only voigic. voigic downloads other people's files from their official source onto the user's own computer, and never ships them. The user always has four choices: install it for me, show me the command and I run it, I have it already (point to it), not now. Nothing downloads without an explicit agreement (`--yes`). A licence that the user must accept needs its id too (`--accept <licence>`).
+**The rule.** The voigic installer holds only voigic. voigic downloads other people's files from their official source onto the user's own computer, and never ships them. The user always has four choices: install it for me, show me the command and I run it, I have it already (point to it), not now. Nothing downloads without an explicit agreement (`--yes`, or "y" at the prompt). A licence that the user must accept needs its id too. No file today needs that.
 
 **What voigic needs.**
 
-| What | Licence | Source | Size |
-|---|---|---|---|
-| Kokoro v1.0 model (ONNX) | Apache-2.0 | the official Kokoro release | about 330 MB with the voices |
-| Kokoro v1.0 voices | Apache-2.0 | the official Kokoro release | in the figure above |
-| espeak-ng | GPL-3.0 | the official espeak-ng GitHub release | to measure in milestone 2 |
-| FFmpeg (only for MP3) | LGPL or GPL, by build | not installed by voigic | — |
+| Runtime | What | Version | Licence | Source | Size |
+|---|---|---|---|---|---|
+| `kokoro` | Kokoro model and voices (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) | 1.0 | Apache-2.0 | the kokoro-onnx GitHub release `model-files-v1.0` | 325.5 MB + 28.2 MB |
+| `onnxruntime` | ONNX Runtime library (`onnxruntime.dll`) | 1.32.0 | MIT | the official Microsoft GitHub release | 96.9 MB zip (x64), 97.5 MB (arm64) |
+| `espeak-ng` | espeak-ng program and data | 1.52.0 | GPL-3.0-or-later | the official espeak-ng GitHub release (MSI) | 12.8 MB |
+| — | FFmpeg (only for MP3) | — | LGPL or GPL, by build | not installed by voigic | — |
 
-voigic runs espeak-ng and FFmpeg as separate programs and never links them (ADR 0007). FFmpeg has several good sources and two licence flavours, so voigic finds it or shows the install command (`winget install Gyan.FFmpeg`), as loomgic does.
+voigic runs espeak-ng and FFmpeg as separate programs and never links them (ADR 0007). It loads ONNX Runtime at run time (ADR 0008). FFmpeg has several good sources and two licence flavours, so voigic finds it or shows the install command (`winget install Gyan.FFmpeg`), as loomgic does.
 
-**Where it goes.** `~/.voigic/runtimes/<name>/<version>/`. No administrator rights, nothing outside that folder, and a program that the user installed is never touched. `doctor` looks in that folder first, then on the path.
+**Where it goes.** `~/.voigic/runtimes/<runtime>/<version>/`, with an `install.json` that records the version, the main file, the licence and the pinned files. No administrator rights and nothing outside that folder. The espeak-ng MSI is extracted with `msiexec /a` (an administrative install): this writes no registry entry and adds nothing to "Installed apps". A program that the user installed is never touched.
 
-**What is checked.** `libs/core/src/features/runtime_install/runtime_downloads.json` will pin, for each file and platform (windows, macos, linux; x86_64, aarch64), the version, the official address, the size and the sha256. A download that is not that file is thrown away and nothing is installed. The work is done beside the folder and moved in at the end, so a failure leaves nothing half-installed. A voice recipe names the sha256 of its model, so a changed model is refused there too.
+**What is checked.** `libs/core/src/features/runtime_install/runtime_downloads.json` pins, for each file and platform, the version, the official address, the size and the sha256. A file that is not that file is thrown away and nothing is installed. The work happens in a folder beside the target and moves in at the end, so a failure or a stop leaves nothing half-installed. A voice recipe names the sha256 of its model, so a changed model is refused there too.
 
-**The commands (planned).**
+**The commands.**
 
 ```
-voigic doctor [--json]               what is missing, with an installForMe plan for each
-voigic install kokoro                what it would do (address, size, licence, folder); nothing happens
-voigic install kokoro --yes [--json] installs; with --json one event a line: install.started,
-                                       install.step (downloading, verifying, extracting),
-                                       install.finished { ok } or install.failed { message }
-voigic install espeak-ng --yes       the same for espeak-ng
+voigic doctor [--json]                       what voigic found, where, and what is missing
+voigic doctor --speak                        the same, then the device check
+voigic install kokoro --plan                 what it would do (addresses, sizes, sha256, licence, folder)
+voigic install kokoro                        shows the plan and asks "y/N" (refuses without a terminal)
+voigic install all --yes                     installs every runtime
+voigic install kokoro --yes --from <folder>  "I have it already": copies the files from a folder
+                                             and checks their sha256 like a download
+voigic install espeak-ng --yes --json        one JSON object a line: plan, progress
+                                             (downloading, copying, verifying, extracting),
+                                             installed, or failed { message }
 ```
 
-**The device check.** After the installs, voigic speaks a 1-second test sentence and confirms that the audio is not silent. Silent output fails the check, with a message that says what to try. This is the failure that Kokoro Web hid.
+Exit codes of `install`: 0 installed, 1 failed, 2 wrong arguments, 3 the user did not agree. `doctor` gives 0 when everything is there (and the check passed), else 1.
 
-**What `voigic speak` finds today (milestone 1).** Until the installs exist, the user puts the files in place:
+**Where voigic looks, in order.** `speak`, `doctor` and the window use the same order.
 
-| What | Where voigic looks, in order |
+| Runtime | Order |
 |---|---|
-| The model folder (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) | `--model <folder>`, then `VOIGIC_MODEL_DIR`, then `~/.voigic/runtimes/kokoro/1.0` |
-| ONNX Runtime (`onnxruntime.dll`, `libonnxruntime.so`, `libonnxruntime.dylib`) | `--onnxruntime <file>`, then `ORT_DYLIB_PATH`, then the folder of the voigic program |
-| espeak-ng | `--espeak-ng <program>`, then `VOIGIC_ESPEAK_NG`, then the PATH, then `C:\Program Files\eSpeak NG` on Windows |
+| `kokoro` (a folder with both files) | `--model <folder>`, then `VOIGIC_MODEL_DIR`, then `~/.voigic/runtimes/kokoro/<newest>` |
+| `onnxruntime` | `--onnxruntime <file>`, then `ORT_DYLIB_PATH`, then `~/.voigic/runtimes/onnxruntime/<newest>`, then the folder of the voigic program |
+| `espeak-ng` | `--espeak-ng <program>`, then `VOIGIC_ESPEAK_NG`, then `~/.voigic/runtimes/espeak-ng/<newest>`, then the PATH, then `C:\Program Files\eSpeak NG` |
 
-voigic computes the sha256 of the model file when it loads it, and refuses a recipe whose `engine.modelSha256` differs. The sha256 of the official `kokoro-v1.0.onnx` is `7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5`, and of `voices-v1.0.bin` it is `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d`.
+When the espeak-ng program's folder holds `espeak-ng-data`, voigic passes it with `--path`. An extracted espeak-ng needs it, or it stops with an access violation.
 
-**Not done.** The wizard, `doctor`, `install` and the device check. macOS and Linux pins come in milestone 7.
+**The device check.** `voigic doctor --speak` speaks "voigic is ready." with `bf_emma` and confirms that the audio is not silent (peak at least 0.001, every sample a number). Silent output fails the check, with a message that says what to try. This is the failure that Kokoro Web hid. On the development laptop the debug build gave 1.37 s of audio, peak 0.72, in 7.6 s including the model load (a measurement, not a claim).
+
+**Verified.** On Windows 11 x64: all three runtimes installed from their official addresses (kokoro also from a local folder), `doctor --speak` passed, and the golden tests gave bit-identical samples with the downloaded ONNX Runtime 1.32.0 and espeak-ng 1.52.0.
+
+**Not done.** The window's wizard (milestone 3). macOS and Linux pins (milestone 7).

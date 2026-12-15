@@ -8,7 +8,7 @@ Give your videos a consistent, original voice, without cloning anyone.
 
 voigic is a free, open-source desktop app. It designs an original synthetic voice as a blend of the voices that Kokoro v1.0 already has, saves it as a small JSON voice recipe, and narrates scripts with captions. The voice belongs to no real person.
 
-**Status: milestone 1 (speak from the command line).** `voigic speak` turns text into a WAV file with a voice recipe, and gives the same samples as kokoro-onnx for the same blend. There are no installs and no window yet. See [PROGRESS.md](PROGRESS.md).
+**Status: milestone 2 (installs).** `voigic speak` turns text into a WAV file with a voice recipe, with the same samples as kokoro-onnx for the same blend. `voigic install` and `voigic doctor` fetch and check what it needs. There is no window yet. See [PROGRESS.md](PROGRESS.md).
 
 ## Layout
 
@@ -51,9 +51,11 @@ cargo test -p voigic-core --test golden_speech_test -- --ignored   the compariso
 
 ## Speak
 
-You need the Kokoro v1.0 files (`kokoro-v1.0.onnx`, `voices-v1.0.bin`), an ONNX Runtime library and espeak-ng. [docs/installing.md](docs/installing.md) says where voigic looks for them.
+You need the Kokoro v1.0 files, an ONNX Runtime library and espeak-ng. voigic fetches the pinned files from their official sources, after you agree, into `~/.voigic/runtimes`. [docs/installing.md](docs/installing.md) has the details.
 
 ```
+voigic install all              shows each download (address, size, sha256, licence) and asks
+voigic doctor --speak           what voigic found, then a test sentence that must not be silent
 voigic speak --recipe docs/examples/verogic-narrator.json "Give your videos a consistent, original voice."
 voigic speak --recipe r.json --out intro.wav --json "Text"    one JSON object: ok, file, seconds, sampleRate, samples, phonemes
 echo Text | voigic speak --recipe r.json -                       the text from standard input

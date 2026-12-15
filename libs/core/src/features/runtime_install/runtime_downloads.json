@@ -1,0 +1,93 @@
+{
+  "runtimes": {
+    "kokoro": {
+      "title": "Kokoro v1.0 model and voices",
+      "version": "1.0",
+      "licence": {
+        "id": "Apache-2.0",
+        "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+        "requiresAcceptance": false
+      },
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "program": "kokoro-v1.0.onnx",
+      "otherCommands": [],
+      "downloads": {
+        "any": [
+          {
+            "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+            "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+            "sizeBytes": 325532387,
+            "archive": "file"
+          },
+          {
+            "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+            "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+            "sizeBytes": 28214398,
+            "archive": "file"
+          }
+        ]
+      }
+    },
+    "espeak-ng": {
+      "title": "espeak-ng",
+      "version": "1.52.0",
+      "licence": {
+        "id": "GPL-3.0-or-later",
+        "url": "https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING",
+        "requiresAcceptance": false
+      },
+      "source": "https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0",
+      "program": "eSpeak NG/espeak-ng.exe",
+      "otherCommands": ["winget install --id eSpeak-NG.eSpeak-NG --version 1.52.0"],
+      "downloads": {
+        "windows-x86_64": [
+          {
+            "url": "https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi",
+            "sha256": "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9",
+            "sizeBytes": 12765862,
+            "archive": "msi"
+          }
+        ],
+        "windows-aarch64": [
+          {
+            "url": "https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi",
+            "sha256": "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9",
+            "sizeBytes": 12765862,
+            "archive": "msi"
+          }
+        ]
+      }
+    },
+    "onnxruntime": {
+      "title": "ONNX Runtime",
+      "version": "1.32.0",
+      "licence": {
+        "id": "MIT",
+        "url": "https://github.com/microsoft/onnxruntime/blob/v1.32.0/LICENSE",
+        "requiresAcceptance": false
+      },
+      "source": "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0",
+      "program": "onnxruntime-win-x64-1.32.0/lib/onnxruntime.dll",
+      "otherCommands": [],
+      "downloads": {
+        "windows-x86_64": [
+          {
+            "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip",
+            "sha256": "aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127",
+            "sizeBytes": 96945131,
+            "archive": "zip"
+          }
+        ],
+        "windows-aarch64": [
+          {
+            "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-arm64-1.32.0.zip",
+            "sha256": "5eacf4eb3bee0cc99e280ddef563c90c561de61b1e08809fe648922326e3ce50",
+            "sizeBytes": 97544700,
+            "archive": "zip",
+            "program": "onnxruntime-win-arm64-1.32.0/lib/onnxruntime.dll"
+          }
+        ]
+      }
+    }
+  }
+}
