@@ -1,4 +1,4 @@
-import type { VoiceLanguage, VoiceRecipe } from '@voigic/recipe-format'
+import type { VoiceLanguage, VoiceRecipe, VoiceTransformers } from '@voigic/recipe-format'
 import { useCallback, useMemo, useState } from 'react'
 
 import { callCore, callCoreBytes, pickRecipeToOpen, pickRecipeToSave, type EngineInfo } from '../../integrations/tauri-core'
@@ -28,30 +28,31 @@ const START_VOICE: DesignedVoice = {
 
 /** The voice designer's state and actions. */
 export interface VoiceDesigner {
-  voice:       DesignedVoice
-  sentence:    string
-  file:        string | null
-  dirty:       boolean
-  speaking:    boolean
-  lastFirstMs: number | null
-  slots:       Partial<Record<CompareSlot, VoiceRecipe>>
-  recipe:      VoiceRecipe | null
-  setWeight:   (voice: string, weight: number) => void
-  setLanguage: (language: VoiceLanguage) => void
-  setSpeed:    (speed: number) => void
-  setSentence: (sentence: string) => void
-  surprise:    () => void
-  newVoice:    () => void
-  play:        (recipe?: VoiceRecipe) => Promise<void>
-  stop:        () => void
-  keep:        (slot: CompareSlot) => void
-  use:         (slot: CompareSlot) => void
-  open:        (path?: string) => Promise<void>
-  save:        (asNew: boolean) => Promise<void>
+  voice:           DesignedVoice
+  sentence:        string
+  file:            string | null
+  dirty:           boolean
+  speaking:        boolean
+  lastFirstMs:     number | null
+  slots:           Partial<Record<CompareSlot, VoiceRecipe>>
+  recipe:          VoiceRecipe | null
+  setWeight:       (voice: string, weight: number) => void
+  setLanguage:     (language: VoiceLanguage) => void
+  setSpeed:        (speed: number) => void
+  setTransformers: (transformers: VoiceTransformers | undefined) => void
+  setSentence:     (sentence: string) => void
+  surprise:        () => void
+  newVoice:        () => void
+  play:            (recipe?: VoiceRecipe) => Promise<void>
+  stop:            () => void
+  keep:            (slot: CompareSlot) => void
+  use:             (slot: CompareSlot) => void
+  open:            (path?: string) => Promise<void>
+  save:            (asNew: boolean) => Promise<void>
 }
 
 /**
- * The voice designer's state: the blend, the pronunciation, the speed, the test sentence, the A/B
+ * The voice designer's state: the blend, the pronunciation, the speed, the transformers, the test sentence, the A/B
  * slots and the recipe file.
  *
  * @param engine - The engine, once it is open.
@@ -146,11 +147,12 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     lastFirstMs,
     slots,
     recipe,
-    setWeight:   (id, weight) => { change((current) => ({ ...current, blend: withWeight(current.blend, id, weight) })) },
-    setLanguage: (language) => { change((current) => ({ ...current, language })) },
-    setSpeed:    (speed) => { change((current) => ({ ...current, speed })) },
+    setWeight:       (id, weight) => { change((current) => ({ ...current, blend: withWeight(current.blend, id, weight) })) },
+    setLanguage:     (language) => { change((current) => ({ ...current, language })) },
+    setSpeed:        (speed) => { change((current) => ({ ...current, speed })) },
+    setTransformers: (transformers) => { change((current) => ({ ...current, transformers })) },
     setSentence,
-    surprise:    () => {
+    surprise:        () => {
       if (engine === null) return
       const blend: VoiceBlend = surpriseBlend(engine.voices, voice.language, Math.random)
       change((current) => ({ ...current, blend }))

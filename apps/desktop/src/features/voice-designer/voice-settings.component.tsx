@@ -5,6 +5,7 @@ import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
 import { CompareSlots } from './compare-slots.component'
+import { TransformersPanel } from './transformers'
 import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
 import { describeVoice } from './voice-catalogue.algorithm'
 import { LANGUAGE_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
@@ -19,7 +20,7 @@ export interface VoiceSettingsProps {
 const LANGUAGES: readonly VoiceLanguage[] = ['en-gb', 'en-us', 'pt-br']
 
 /**
- * The detail pane of the designer: the pronunciation, the speed and the blend, the A/B comparison
+ * The detail pane of the designer: the pronunciation, the speed and the blend, the transformers, the A/B comparison
  * and the recipe, with the test sentence and the Play button at the foot.
  *
  * @param props - The designer and the engine.
@@ -68,7 +69,6 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
               </ul>
             )}
       </div>
-      <Text size='xs' tone='muted'>{CONTENT.pitchNote}</Text>
     </div>
   )
 
@@ -118,6 +118,11 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
       hue='pink'
       tabs={[
         { value: 'voice', label: CONTENT.tabVoice, content: voiceTab },
+        {
+          value:   'transformers',
+          label:   CONTENT.tabTransformers,
+          content: <TransformersPanel value={voice.transformers} onChange={designer.setTransformers} />,
+        },
         {
           value:   'compare',
           label:   CONTENT.tabCompare,

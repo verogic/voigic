@@ -1,16 +1,16 @@
 /**
- * The JSON schema (draft 2020-12) of a voice recipe. The Rust core applies the same rules, and
- * also refuses a voice that is in the blend twice, which a schema cannot say.
+ * The JSON schema (draft 2020-12) of a voice recipe, versions 1 and 2. The Rust core applies the
+ * same rules, and also refuses a voice that is in the blend twice, which a schema cannot say.
  */
 export const VOICE_RECIPE_SCHEMA = {
   $schema:              'https://json-schema.org/draft/2020-12/schema',
-  $id:                  'https://github.com/verogic/voigic/schemas/voice-recipe-1.json',
+  $id:                  'https://github.com/verogic/voigic/schemas/voice-recipe-2.json',
   title:                'voigic voice recipe',
   type:                 'object',
   additionalProperties: false,
   required:             ['format', 'name', 'engine', 'blend', 'language', 'speed'],
   properties:           {
-    format: { const: 'voigic.voice/1' },
+    format: { enum: ['voigic.voice/1', 'voigic.voice/2'] },
     name:   { type: 'string', minLength: 1 },
     engine: {
       type:                 'object',
@@ -38,5 +38,18 @@ export const VOICE_RECIPE_SCHEMA = {
     language:       { enum: ['en-gb', 'en-us', 'pt-br'] },
     speed:          { type: 'number', minimum: 0.5, maximum: 2 },
     pitchSemitones: { const: 0 },
+    transformers:   {
+      type:                 'object',
+      additionalProperties: false,
+      properties:           {
+        pitchSemitones:   { type: 'number', minimum: -12, maximum: 12 },
+        formantSemitones: { type: 'number', minimum: -6, maximum: 6 },
+        equaliserDb:      { type: 'array', minItems: 5, maxItems: 5, items: { type: 'number', minimum: -12, maximum: 12 } },
+        attack:           { type: 'number', minimum: -100, maximum: 100 },
+        sustain:          { type: 'number', minimum: -100, maximum: 100 },
+        compression:      { type: 'number', minimum: 0, maximum: 100 },
+      },
+    },
   },
+  dependentSchemas: { transformers: { properties: { format: { const: 'voigic.voice/2' } } } },
 } as const

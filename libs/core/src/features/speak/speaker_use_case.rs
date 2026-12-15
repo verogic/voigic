@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use crate::features::voice_blend::{blend_recipe, VoicePack, VoiceTable};
 use crate::features::voice_recipe::{Language, VoiceRecipe};
+use crate::features::voice_transform::transform_voice;
 use crate::integrations::espeak_ng::EspeakNg;
 use crate::integrations::onnx_runtime::KokoroModel;
 
@@ -120,7 +121,8 @@ impl Speaker {
         phonemize(&self.espeak, text, language).map_err(|e| SpeakError::Phonemes(e.to_string()))
     }
 
-    /// Speaks phonemes with a recipe: its blend, its speed and the silence trim. Narration uses
+    /// Speaks phonemes with a recipe: its blend, its speed, the silence trim and its voice
+    /// transformers. Narration uses
     /// it to mix espeak-ng's phonemes with the IPA of a pronunciation list.
     ///
     /// # Parameters
@@ -148,7 +150,11 @@ impl Speaker {
             });
         }
         let voice = blend_recipe(&self.voices, recipe)?;
-        self.speak_phonemes(phonemes, &voice, recipe.speed as f32, true)
+        let mut speech = self.speak_phonemes(phonemes, &voice, recipe.speed as f32, true)?;
+        if let Some(transformers) = &recipe.transformers {
+            speech.samples = transform_voice(&speech.samples, speech.sample_rate, transformers);
+        }
+        Ok(speech)
     }
 
     /// Speaks phonemes with a voice table.

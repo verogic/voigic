@@ -2,6 +2,7 @@
  * The file formats of voigic, for TypeScript programs: voice recipes now, narration projects
  * with milestone 4.
  */
-export { VOICE_RECIPE_FORMAT, VOICE_RECIPE_SCHEMA } from './voice-recipe/index.ts'
-export type { BlendEntry, EngineRef, VoiceLanguage, VoiceRecipe } from './voice-recipe/index.ts'
+export { EQUALISER_BANDS_HZ, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, VOICE_RECIPE_SCHEMA } from './voice-recipe/index.ts'
+export type { BlendEntry, EngineRef, VoiceLanguage, VoiceRecipe, VoiceTransformers } from './voice-recipe/index.ts'
+export { compactTransformers, fullTransformers, NEUTRAL_TRANSFORMERS, type FullTransformers } from './voice-recipe/index.ts'
 export * from './project/index.ts'

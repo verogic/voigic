@@ -1,0 +1,23 @@
+/** The words of the Transformers tab. */
+export const TRANSFORMERS_CONTENT = {
+  intro:            'Change the blend into a voice of its own. The transformers are part of the recipe, so the voice sounds the same everywhere.',
+  pitchGroup:       'Pitch',
+  pitchLabel:       'Pitch',
+  formantLabel:     'Throat size',
+  formantHint:      'Lower sounds larger, higher sounds smaller. The pitch stays the same.',
+  equaliserGroup:   'Equaliser',
+  bandLabel:        (hz: number) => (hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`),
+  envelopeGroup:    'Envelope',
+  attackLabel:      'Attack',
+  attackHint:       'Lower makes consonants softer, higher makes them sharper.',
+  sustainLabel:     'Sustain',
+  sustainHint:      'Lower makes vowels drier and shorter, higher makes them fuller.',
+  compressionGroup: 'Compressor',
+  compressionLabel: 'Compression',
+  compressionHint:  'Brings quiet and loud syllables closer together.',
+  reset:            'Reset transformers',
+  semitones:        (value: number) => `${value > 0 ? '+' : ''}${value} st`,
+  decibels:         (value: number) => `${value > 0 ? '+' : ''}${value} dB`,
+  amount:           (value: number) => `${value > 0 ? '+' : ''}${value}`,
+  percent:          (value: number) => `${value}%`,
+} as const

@@ -1,4 +1,4 @@
-import { VOICE_RECIPE_FORMAT, type BlendEntry, type VoiceLanguage, type VoiceRecipe } from '@voigic/recipe-format'
+import { compactTransformers, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, type BlendEntry, type VoiceLanguage, type VoiceRecipe, type VoiceTransformers } from '@voigic/recipe-format'
 import { RECIPE_EXTENSION } from './recipe-file.policy'
 
 /** The weight of each voice, from 0 (not in the blend) to 1. */
@@ -6,10 +6,12 @@ export type VoiceBlend = Readonly<Record<string, number>>
 
 /** Everything the designer needs to make a recipe. */
 export interface DesignedVoice {
-  name:     string
-  blend:    VoiceBlend
-  language: VoiceLanguage
-  speed:    number
+  name:          string
+  blend:         VoiceBlend
+  language:      VoiceLanguage
+  speed:         number
+  /** The voice transformers, or none. */
+  transformers?: VoiceTransformers
 }
 
 /** The slowest and fastest speeds of a recipe. */
@@ -70,7 +72,8 @@ export function withWeight (blend: VoiceBlend, voice: string, weight: number): V
 }
 
 /**
- * Makes a voice recipe from the designer's state.
+ * Makes a voice recipe from the designer's state: `voigic.voice/1`, or `voigic.voice/2` when a
+ * transformer changes the voice.
  *
  * @param voice - The designed voice.
  * @param modelSha256 - The sha256 of the engine's model file.
@@ -81,15 +84,19 @@ export function recipeFromDesign (voice: DesignedVoice, modelSha256: string): Vo
   const blend = blendEntries(voice.blend)
   if (blend.length === 0) throw new Error('the blend has no voice')
 
-  return {
-    format:         VOICE_RECIPE_FORMAT,
-    name:           voice.name.trim() === '' ? 'untitled voice' : voice.name.trim(),
-    engine:         { id: 'kokoro', version: '1.0', modelSha256 },
+  const base = {
+    name:     voice.name.trim() === '' ? 'untitled voice' : voice.name.trim(),
+    engine:   { id: 'kokoro', version: '1.0', modelSha256 } as const,
     blend,
-    language:       voice.language,
-    speed:          Math.round(Math.min(SPEED_RANGE.max, Math.max(SPEED_RANGE.min, voice.speed)) * 100) / 100,
-    pitchSemitones: 0,
+    language: voice.language,
+    speed:    Math.round(Math.min(SPEED_RANGE.max, Math.max(SPEED_RANGE.min, voice.speed)) * 100) / 100,
   }
+  const transformers = compactTransformers(voice.transformers)
+
+  // A recipe with no transformers stays version 1, so that every voigic version reads it.
+  return transformers === undefined
+    ? { format: VOICE_RECIPE_FORMAT, ...base, pitchSemitones: 0 }
+    : { format: VOICE_RECIPE_FORMAT_V2, ...base, transformers }
 }
 
 /**
@@ -100,10 +107,11 @@ export function recipeFromDesign (voice: DesignedVoice, modelSha256: string): Vo
  */
 export function designFromRecipe (recipe: VoiceRecipe): DesignedVoice {
   return {
-    name:     recipe.name,
-    blend:    Object.fromEntries(recipe.blend.map((entry) => [entry.voice, entry.weight])),
-    language: recipe.language,
-    speed:    recipe.speed,
+    name:         recipe.name,
+    blend:        Object.fromEntries(recipe.blend.map((entry) => [entry.voice, entry.weight])),
+    language:     recipe.language,
+    speed:        recipe.speed,
+    transformers: compactTransformers(recipe.transformers),
   }
 }
 

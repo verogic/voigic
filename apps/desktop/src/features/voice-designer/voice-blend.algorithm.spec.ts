@@ -46,6 +46,15 @@ describe('recipeFromDesign', () => {
     expect(designFromRecipe(recipe)).toEqual({ ...design, name: 'verogic narrator' })
   })
 
+  it('makes version 2 only when a transformer changes the voice', () => {
+    const design = { name: 'giant', blend: { am_adam: 1 }, language: 'en-us' as const, speed: 1 }
+    expect(recipeFromDesign({ ...design, transformers: { pitchSemitones: 0 } }, sha)).toMatchObject({ format: 'voigic.voice/1', pitchSemitones: 0 })
+    const recipe = recipeFromDesign({ ...design, transformers: { pitchSemitones: -7, formantSemitones: -4, attack: 0 } }, sha)
+    expect(recipe).toMatchObject({ format: 'voigic.voice/2', transformers: { pitchSemitones: -7, formantSemitones: -4 } })
+    expect(recipe).not.toHaveProperty('pitchSemitones')
+    expect(designFromRecipe(recipe).transformers).toEqual({ pitchSemitones: -7, formantSemitones: -4 })
+  })
+
   it('keeps the speed in range and refuses an empty blend', () => {
     expect(recipeFromDesign({ name: '', blend: { a: 1 }, language: 'en-us', speed: 3 }, sha)).toMatchObject({ name: 'untitled voice', speed: 2 })
     expect(() => recipeFromDesign({ name: 'x', blend: {}, language: 'en-us', speed: 1 }, sha)).toThrow('no voice')
