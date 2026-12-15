@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@verogic/react/tokens.css";
+@import "@verogic/react/fonts.css";
+@source "../../../node_modules/@verogic/react";

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2025", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": false,
+    "rewriteRelativeImportExtensions": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": []
+  }
+}

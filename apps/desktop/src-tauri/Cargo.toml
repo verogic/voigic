@@ -1,0 +1,22 @@
+[package]
+name = "desktop"
+version = "0.0.0"
+edition = "2021"
+description = "The voigic desktop app: the voice designer and narration."
+license = "MIT"
+publish = false
+
+[lib]
+name = "desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+voigic-core = { path = "../../../libs/core" }
+
+# The app is built on its own, with its own Cargo.lock and a target directory
+# under dist/: an empty workspace keeps a Cargo.toml further up from claiming it.
+[workspace]

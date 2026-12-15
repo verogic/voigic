@@ -1,0 +1,3 @@
+{
+  "extends": "@monosmith/tsconfig/node.json"
+}

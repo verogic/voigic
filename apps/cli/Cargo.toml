@@ -1,0 +1,13 @@
+[package]
+name = "voigic"
+version = "0.0.0"
+edition.workspace = true
+description = "The voigic command line: speak, doctor and install."
+license = "MIT"
+publish = false
+
+[package.metadata.smith]
+kind = "app"
+
+[dependencies]
+voigic-core = { path = "../../libs/core" }

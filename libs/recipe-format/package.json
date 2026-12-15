@@ -1,0 +1,46 @@
+{
+  "name": "@voigic/recipe-format",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "smith": {
+    "kind": "lib",
+    "stack": "node-jest"
+  },
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json --outDir dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "jest --passWithNoTests"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testEnvironment": "node",
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "diagnostics": {
+            "ignoreCodes": [
+              2823
+            ]
+          },
+          "tsconfig": {
+            "isolatedModules": false,
+            "module": "commonjs",
+            "moduleResolution": "bundler",
+            "noEmitOnError": false,
+            "resolveJsonModule": true,
+            "verbatimModuleSyntax": false
+          }
+        }
+      ]
+    }
+  }
+}
