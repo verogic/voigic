@@ -112,7 +112,7 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
 
   return (
     <Inspector
-      className='h-full'
+      className='min-h-0 flex-1'
       title={voice.name}
       subtitle={subtitle}
       hue='pink'

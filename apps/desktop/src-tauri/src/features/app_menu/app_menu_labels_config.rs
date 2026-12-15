@@ -19,6 +19,8 @@ pub const SAVE_RECIPE: &str = "Save recipe";
 pub const SAVE_RECIPE_AS: &str = "Save recipe as…";
 /// Starts a new voice.
 pub const NEW_VOICE: &str = "New voice";
+/// Opens the settings.
+pub const SETTINGS: &str = "Settings…";
 /// Opens the first-start wizard again.
 pub const CHECK_COMPUTER: &str = "Check this computer…";
 /// Shows the voice designer.

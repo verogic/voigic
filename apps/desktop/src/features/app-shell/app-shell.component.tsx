@@ -1,9 +1,10 @@
-import { Alert, Badge, Button, SegmentedControl, SegmentedControlItem, Spinner, StatusBar, Toaster } from '@verogic/react'
+import { Alert, Badge, Button, Spinner, StatusBar, Tabs, TabsList, TabsTrigger, Toaster } from '@verogic/react'
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 
 import { callCore, onFilesDropped, onMenuCommand, setWindowTitle, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
 import { NarrationView, useNarration } from '../narration'
+import { SettingsDialog } from '../settings'
 import { SetupWizard } from '../setup'
 import { useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
 import { APP_SHELL_CONTENT as CONTENT } from './app-shell.content'
@@ -25,6 +26,7 @@ type EngineState =
 export function VoigicApp (): JSX.Element {
   const [view, setView] = useState<'loading' | 'setup' | 'designer' | 'narration'>('loading')
   const [engine, setEngine] = useState<EngineState>({ kind: 'loading' })
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const notify = useCallback((notice: DesignerNotice) => {
     if (notice.tone === 'success') toast.success(notice.title, { description: notice.detail })
@@ -76,6 +78,7 @@ export function VoigicApp (): JSX.Element {
         },
         'save-recipe':    () => { void designer.save(false) },
         'save-recipe-as': () => { void designer.save(true) },
+        'open-settings':  () => { setSettingsOpen(true) },
         'check-computer': () => { setView('setup') },
         'show-designer':  () => { setView('designer') },
         'show-narration': () => { setView('narration') },
@@ -123,12 +126,12 @@ export function VoigicApp (): JSX.Element {
   return (
     <div className='flex h-screen flex-col bg-background text-foreground'>
       {(view === 'designer' || view === 'narration') && (
-        <div className='flex justify-center border-b border-border px-3 py-1.5'>
-          <SegmentedControl aria-label={CONTENT.viewLabel} value={view} onValueChange={(value) => { setView(value as 'designer' | 'narration') }}>
-            <SegmentedControlItem value='designer'>{CONTENT.designerTitle}</SegmentedControlItem>
-            <SegmentedControlItem value='narration'>{CONTENT.narrationTitle}</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
+        <Tabs value={view} onValueChange={(value) => { setView(value as 'designer' | 'narration') }} className='border-b border-border px-3 pt-2'>
+          <TabsList variant='outline' aria-label={CONTENT.viewLabel}>
+            <TabsTrigger value='designer'>{CONTENT.designerTitle}</TabsTrigger>
+            <TabsTrigger value='narration'>{CONTENT.narrationTitle}</TabsTrigger>
+          </TabsList>
+        </Tabs>
       )}
       <main className='min-h-0 flex-1'>
         {view === 'loading' && (
@@ -157,6 +160,12 @@ export function VoigicApp (): JSX.Element {
       <StatusBar
         start={<EngineBadge engine={engine} />}
         end={designer.lastFirstMs === null ? null : <span>{CONTENT.firstSound(designer.lastFirstMs)}</span>}
+      />
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        engineStatus={<EngineBadge engine={engine} />}
+        onCheckComputer={() => { setView('setup') }}
       />
       <Toaster />
     </div>

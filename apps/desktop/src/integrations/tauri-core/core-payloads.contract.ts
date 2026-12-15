@@ -129,6 +129,7 @@ export type MenuCommand =
   'open-recipe' |
   'save-recipe' |
   'save-recipe-as' |
+  'open-settings' |
   'check-computer' |
   'show-designer' |
   'show-narration'

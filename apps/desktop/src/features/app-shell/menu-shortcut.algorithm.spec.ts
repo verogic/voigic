@@ -13,6 +13,7 @@ describe('menuShortcut', () => {
     expect(menuShortcut(chord('S', { shiftKey: true }))).toBe('save-recipe-as')
     expect(menuShortcut(chord('n', { ctrlKey: false, metaKey: true }))).toBe('new-voice')
     expect(menuShortcut(chord('2'))).toBe('show-narration')
+    expect(menuShortcut(chord(','))).toBe('open-settings')
   })
 
   it('ignores other keys', () => {

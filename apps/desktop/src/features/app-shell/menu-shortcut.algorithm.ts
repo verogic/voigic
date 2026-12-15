@@ -27,6 +27,8 @@ export function menuShortcut (chord: ShortcutChord): MenuCommand | null {
     }
     case 's': { return 'save-recipe'
     }
+    case ',': { return 'open-settings'
+    }
     case '1': { return 'show-designer'
     }
     case '2': { return 'show-narration'

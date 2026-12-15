@@ -1,5 +1,5 @@
-import { Badge, EmptyState, SegmentedControl, SegmentedControlItem, Slider, Text } from '@verogic/react'
-import { AudioLines } from 'lucide-react'
+import { Badge, Button, EmptyState, SegmentedControl, SegmentedControlItem, Slider, Text } from '@verogic/react'
+import { AudioLines, Shuffle } from 'lucide-react'
 import { useMemo, useState, type JSX } from 'react'
 
 import { blendShares, type VoiceBlend } from './voice-blend.algorithm'
@@ -9,20 +9,25 @@ import { ACCENT_NAMES, GENDER_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTEN
 /** Props of {@link VoiceMixer}. */
 export interface VoiceMixerProps {
   /** Every voice of the engine, sorted. */
-  voices:   readonly VoiceInfo[]
+  voices:      readonly VoiceInfo[]
   /** The weights. */
-  blend:    VoiceBlend
+  blend:       VoiceBlend
   /** Called when the user moves a slider. */
-  onWeight: (voice: string, weight: number) => void
+  onWeight:    (voice: string, weight: number) => void
+  /** Whether Surprise me can pick voices: the engine must be ready. */
+  canSurprise: boolean
+  /** Picks a new random blend. */
+  onSurprise:  () => void
 }
 
 /**
- * The list of Kokoro's voices, each with a weight slider and its share of the blend.
+ * The list of Kokoro's voices, each with a weight slider and its share of the blend, with the
+ * filter on top and Surprise me at the foot.
  *
  * @param props - The voices, the weights and the change handler.
  * @returns The list pane.
  */
-export function VoiceMixer ({ voices, blend, onWeight }: VoiceMixerProps): JSX.Element {
+export function VoiceMixer ({ voices, blend, onWeight, canSurprise, onSurprise }: VoiceMixerProps): JSX.Element {
   const [filter, setFilter] = useState<'blend' | 'en-gb' | 'en-us' | 'pt-br' | 'all'>('blend')
   const shares = useMemo(() => blendShares(blend), [blend])
   const shown = voices.filter((voice) => {
@@ -33,7 +38,7 @@ export function VoiceMixer ({ voices, blend, onWeight }: VoiceMixerProps): JSX.E
   })
 
   return (
-    <div className='flex h-full flex-col'>
+    <div className='flex min-h-0 flex-1 flex-col'>
       <div className='border-b border-border p-3'>
         <SegmentedControl
           fitted
@@ -89,6 +94,9 @@ export function VoiceMixer ({ voices, blend, onWeight }: VoiceMixerProps): JSX.E
                 })}
               </ul>
             )}
+      </div>
+      <div className='border-t border-border p-3'>
+        <Button variant='outline' className='w-full' disabled={!canSurprise} onClick={onSurprise}><Shuffle aria-hidden />{CONTENT.surprise}</Button>
       </div>
     </div>
   )

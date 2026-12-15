@@ -11,6 +11,7 @@ export {
   pickRecipeToOpen,
   pickRecipeToSave,
   pickScriptToOpen,
+  setWindowTheme,
   setWindowTitle,
 } from './core.client'
 export type { BrowserCore } from './core.client'

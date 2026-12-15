@@ -119,6 +119,15 @@ export async function onNarrationProgress (onProgress: (progress: NarrationProgr
 const RECIPE_FILTER = [{ name: 'voigic voice recipe', extensions: ['json'] }]
 
 /**
+ * Gives the native window frame a light or a dark theme, or the system's theme.
+ *
+ * @param theme - `light`, `dark`, or `system` to follow the system.
+ */
+export async function setWindowTheme (theme: 'system' | 'light' | 'dark'): Promise<void> {
+  if (isTauri()) await getCurrentWindow().setTheme(theme === 'system' ? null : theme)
+}
+
+/**
  * Sets the window title. In a browser it sets the page title.
  *
  * @param title - The new title.

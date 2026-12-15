@@ -4,7 +4,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use super::app_menu_labels_config::{
     ABOUT, APP, CHECK_COMPUTER, EDIT, FILE, HELP, LICENCES, LICENCES_URL, NARRATION, NEW_VOICE,
-    OPEN_RECIPE, SAVE_RECIPE, SAVE_RECIPE_AS, SOURCE, SOURCE_URL, VIEW, VOICE_DESIGNER,
+    OPEN_RECIPE, SAVE_RECIPE, SAVE_RECIPE_AS, SETTINGS, SOURCE, SOURCE_URL, VIEW, VOICE_DESIGNER,
 };
 
 /// The event that tells the window which menu item the user chose.
@@ -14,6 +14,7 @@ const NEW_VOICE_ID: &str = "new-voice";
 const OPEN_RECIPE_ID: &str = "open-recipe";
 const SAVE_RECIPE_ID: &str = "save-recipe";
 const SAVE_RECIPE_AS_ID: &str = "save-recipe-as";
+const SETTINGS_ID: &str = "open-settings";
 const CHECK_COMPUTER_ID: &str = "check-computer";
 const VOICE_DESIGNER_ID: &str = "show-designer";
 const NARRATION_ID: &str = "show-narration";
@@ -21,11 +22,12 @@ const LICENCES_ID: &str = "licences";
 const SOURCE_ID: &str = "source";
 
 /// The ids that the window answers. The others the menu answers itself.
-const WINDOW_COMMANDS: [&str; 7] = [
+const WINDOW_COMMANDS: [&str; 8] = [
     NEW_VOICE_ID,
     OPEN_RECIPE_ID,
     SAVE_RECIPE_ID,
     SAVE_RECIPE_AS_ID,
+    SETTINGS_ID,
     CHECK_COMPUTER_ID,
     VOICE_DESIGNER_ID,
     NARRATION_ID,
@@ -76,6 +78,7 @@ fn file_items(app: &AppHandle) -> tauri::Result<Vec<Box<dyn tauri::menu::IsMenuI
             "Shift+S",
         )?),
         Box::new(PredefinedMenuItem::separator(app)?),
+        Box::new(shortcut_item(app, SETTINGS_ID, SETTINGS, ",")?),
         Box::new(item(app, CHECK_COMPUTER_ID, CHECK_COMPUTER)?),
     ])
 }
