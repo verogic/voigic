@@ -12,7 +12,11 @@ kind = "lib"
 [dependencies]
 # ONNX Runtime is loaded at run time from a library file (load-dynamic): nothing is downloaded
 # at build time, and the same onnxruntime.dll that kokoro-onnx uses gives the same numbers.
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
+# The directml feature adds the DirectML provider that Parler-TTS uses on Windows GPUs. It needs
+# the DirectML build of ONNX Runtime at run time; with any other build voigic uses the CPU.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "directml"] }
+# Reads the Parler-TTS tokenizer.json; fancy-regex keeps it free of C libraries.
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
@@ -25,3 +29,8 @@ jieba-rs = "0.12"
 pinyin = "0.11"
 lindera = { version = "7.4.2", default-features = false, features = ["mmap"] }
 unicode-normalization = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+# Loads DirectML.dll from the runtime folder before ONNX Runtime, so that Windows does not pick an
+# older copy from System32.
+libloading = "0.9"

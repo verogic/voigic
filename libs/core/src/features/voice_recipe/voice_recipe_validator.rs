@@ -1,12 +1,13 @@
 use std::collections::HashSet;
 
 use super::voice_recipe_contract::{
-    Melody, MelodySource, VoiceRecipe, VoiceTransformers, KOKORO_ENGINE_ID, KOKORO_ENGINE_VERSION,
-    VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2,
+    Language, Melody, MelodySource, VoiceRecipe, VoiceTransformers, KOKORO_ENGINE_ID,
+    KOKORO_ENGINE_VERSION, PARLER_ENGINE_ID, PARLER_ENGINE_VERSION, PARLER_SPEAKERS,
+    VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, VOICE_RECIPE_FORMAT_V3,
 };
 use super::voice_recipe_error::VoiceRecipeError;
 
-/// Checks the rules of `voigic.voice/1` and `voigic.voice/2` that the JSON shape cannot express.
+/// Checks the rules of `voigic.voice/1`, `/2` and `/3` that the JSON shape cannot express.
 ///
 /// # Parameters
 ///
@@ -16,6 +17,40 @@ use super::voice_recipe_error::VoiceRecipeError;
 ///
 /// Returns [`VoiceRecipeError::Invalid`] with the first rule that the recipe breaks.
 pub fn validate_voice_recipe(recipe: &VoiceRecipe) -> Result<(), VoiceRecipeError> {
+    let invalid = |message: String| Err(VoiceRecipeError::Invalid(message));
+    if recipe.name.trim().is_empty() {
+        return invalid("name must not be empty".into());
+    }
+    let sha = &recipe.engine.model_sha256;
+    if sha.len() != 64
+        || !sha
+            .chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+    {
+        return invalid("engine.modelSha256 must be 64 lower-case hex digits".into());
+    }
+    if recipe.engine.id == PARLER_ENGINE_ID {
+        validate_parler(recipe)?;
+    } else {
+        validate_kokoro(recipe)?;
+    }
+    if !(0.5..=2.0).contains(&recipe.speed) {
+        return invalid(format!(
+            "speed must be from 0.5 to 2.0, not {}",
+            recipe.speed
+        ));
+    }
+    if recipe.pitch_semitones != 0.0 {
+        return invalid("pitchSemitones must be 0: the pitch is in transformers".into());
+    }
+    match &recipe.transformers {
+        Some(transformers) => validate_transformers(transformers),
+        None => Ok(()),
+    }
+}
+
+/// The rules of a Kokoro recipe: version 1 or 2, a blend and no Parler-TTS voice.
+fn validate_kokoro(recipe: &VoiceRecipe) -> Result<(), VoiceRecipeError> {
     let invalid = |message: String| Err(VoiceRecipeError::Invalid(message));
     if recipe.format != VOICE_RECIPE_FORMAT && recipe.format != VOICE_RECIPE_FORMAT_V2 {
         return invalid(format!(
@@ -28,22 +63,14 @@ pub fn validate_voice_recipe(recipe: &VoiceRecipe) -> Result<(), VoiceRecipeErro
             "transformers need the format {VOICE_RECIPE_FORMAT_V2}"
         ));
     }
-    if recipe.name.trim().is_empty() {
-        return invalid("name must not be empty".into());
-    }
     if recipe.engine.id != KOKORO_ENGINE_ID || recipe.engine.version != KOKORO_ENGINE_VERSION {
         return invalid(format!(
-            "engine must be {KOKORO_ENGINE_ID} {KOKORO_ENGINE_VERSION}, not {} {}",
+            "engine must be {KOKORO_ENGINE_ID} {KOKORO_ENGINE_VERSION} or {PARLER_ENGINE_ID} {PARLER_ENGINE_VERSION}, not {} {}",
             recipe.engine.id, recipe.engine.version
         ));
     }
-    let sha = &recipe.engine.model_sha256;
-    if sha.len() != 64
-        || !sha
-            .chars()
-            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
-    {
-        return invalid("engine.modelSha256 must be 64 lower-case hex digits".into());
+    if recipe.parler.is_some() {
+        return invalid(format!("parler needs the engine {PARLER_ENGINE_ID}"));
     }
     if recipe.blend.is_empty() {
         return invalid("blend must name at least one voice".into());
@@ -60,19 +87,53 @@ pub fn validate_voice_recipe(recipe: &VoiceRecipe) -> Result<(), VoiceRecipeErro
             return invalid(format!("the weight of {} must be more than 0", entry.voice));
         }
     }
-    if !(0.5..=2.0).contains(&recipe.speed) {
+    Ok(())
+}
+
+/// The rules of a Parler-TTS recipe: version 3, English, no blend and a voice whose steps are
+/// from -3 to 3.
+fn validate_parler(recipe: &VoiceRecipe) -> Result<(), VoiceRecipeError> {
+    let invalid = |message: String| Err(VoiceRecipeError::Invalid(message));
+    if recipe.format != VOICE_RECIPE_FORMAT_V3 {
         return invalid(format!(
-            "speed must be from 0.5 to 2.0, not {}",
-            recipe.speed
+            "the engine {PARLER_ENGINE_ID} needs the format {VOICE_RECIPE_FORMAT_V3}"
         ));
     }
-    if recipe.pitch_semitones != 0.0 {
-        return invalid("pitchSemitones must be 0: the pitch is in transformers".into());
+    if recipe.engine.version != PARLER_ENGINE_VERSION {
+        return invalid(format!(
+            "the {PARLER_ENGINE_ID} version must be {PARLER_ENGINE_VERSION}, not {}",
+            recipe.engine.version
+        ));
     }
-    match &recipe.transformers {
-        Some(transformers) => validate_transformers(transformers),
-        None => Ok(()),
+    if !recipe.blend.is_empty() {
+        return invalid(format!("the engine {PARLER_ENGINE_ID} has no blend"));
     }
+    if !matches!(
+        recipe.language,
+        Language::BritishEnglish | Language::AmericanEnglish
+    ) {
+        return invalid(format!("the engine {PARLER_ENGINE_ID} speaks only English"));
+    }
+    let Some(voice) = &recipe.parler else {
+        return invalid(format!("the engine {PARLER_ENGINE_ID} needs parler"));
+    };
+    if let Some(speaker) = &voice.speaker {
+        if !PARLER_SPEAKERS.contains(&speaker.as_str()) {
+            return invalid(format!("parler.speaker {speaker:?} is not a known speaker"));
+        }
+    }
+    for (name, step) in [
+        ("pitch", voice.pitch),
+        ("rate", voice.rate),
+        ("expressiveness", voice.expressiveness),
+        ("reverberation", voice.reverberation),
+        ("clarity", voice.clarity),
+    ] {
+        if !(-3..=3).contains(&step) {
+            return invalid(format!("parler.{name} must be from -3 to 3, not {step}"));
+        }
+    }
+    Ok(())
 }
 
 fn validate_transformers(t: &VoiceTransformers) -> Result<(), VoiceRecipeError> {
@@ -152,6 +213,44 @@ mod tests {
         "modelSha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5" },
       "blend": [ { "voice": "bf_emma", "weight": 0.8 }, { "voice": "af_heart", "weight": 0.2 } ],
       "language": "en-gb", "speed": 1.0, "pitchSemitones": 0 }"#;
+
+    const PARLER: &str = r#"{
+      "format": "voigic.voice/3", "name": "storyteller",
+      "engine": { "id": "parler-tts", "version": "mini-1",
+        "modelSha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5" },
+      "language": "en-us", "speed": 1.0,
+      "parler": { "speaker": "Jon", "pitch": 0, "rate": 1, "expressiveness": -1,
+        "reverberation": 3, "clarity": 3, "seed": 7 } }"#;
+
+    #[test]
+    fn accepts_a_parler_voice_and_refuses_its_broken_rules() {
+        assert!(parse_voice_recipe(PARLER).is_ok());
+        for (from, to) in [
+            ("voigic.voice/3", "voigic.voice/2"),
+            ("\"mini-1\"", "\"large-1\""),
+            ("\"Jon\"", "\"Nobody\""),
+            ("\"rate\": 1", "\"rate\": 4"),
+            ("\"en-us\"", "\"fr-fr\""),
+            (
+                "\"speed\": 1.0,",
+                "\"speed\": 1.0, \"blend\": [ { \"voice\": \"bf_emma\", \"weight\": 1 } ],",
+            ),
+        ] {
+            assert!(
+                parse_voice_recipe(&PARLER.replace(from, to)).is_err(),
+                "{from} -> {to}"
+            );
+        }
+        let without_voice = PARLER
+            .split(",\n      \"parler\"")
+            .next()
+            .unwrap()
+            .to_owned()
+            + " }";
+        assert!(parse_voice_recipe(&without_voice).is_err());
+        let kokoro_with_parler = GOOD.replace("\"speed\": 1.0,", "\"speed\": 1.0, \"parler\": { \"pitch\": 0, \"rate\": 0, \"expressiveness\": 0, \"reverberation\": 0, \"clarity\": 0, \"seed\": 1 },");
+        assert!(parse_voice_recipe(&kokoro_with_parler).is_err());
+    }
 
     #[test]
     fn accepts_the_example_of_the_plan() {

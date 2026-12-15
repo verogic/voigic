@@ -50,9 +50,18 @@ Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/de
 - GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.
 - Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. The window uses `@verogic/react` 0.24 with `data-product="voigic"` and `ProductLogo`.
 - `libs/recipe-format` runs Jest with `--passWithNoTests`: it holds types and a schema only.
-- Voice roadmap (2026-12-15, agreed with the founder): next Parler-TTS through candle as an experimental second engine, with description blending.
+- Parler-TTS, the experimental second engine (2026-12-15, approved by the founder). The spike replaced candle (0.12× real time on the processor) with ONNX Runtime and DirectML (2.8× real time at batch 16 on an RX 7900 XT). The plan, in steps:
+  1. **Done:** `tools/make_parler_model.py` makes the model files (1.71 GB: weights stored in float16, all calculation in float32, the two decoder graphs share one weight file). Their predictions differ from the official model by less than 0.03.
+  2. **Done:** core `features/parler_speech` (the description from the voice steps, sampling at temperature 0.7 with a seed per sentence, a length check with up to 2 new seeds, batches of 16 on a graphics card and 4 on the processor, 44.1 kHz to 24 kHz) and `integrations/onnx_runtime/parler_model_client.rs` (DirectML, the attention cache stays on the graphics card) and `integrations/hf_tokenizer`. Recipe format `voigic.voice/3` with engine `parler-tts` `mini-1` and a `parler` voice. `voigic speak` speaks Parler recipes. Checked: 16 sentences, 48 s of audio, in 23 s with the model load.
+  3. To do: runtime downloads `parler-tts` and `onnxruntime-directml` (Windows). Hosting the model files is a publishing action: ask the founder first.
+  4. To do: narration with both engines (Parler batches across sentences; directions change the rate steps; transformers apply after).
+  5. To do: the voice designer: an engine choice, the speaker list, male or female, 7-step sliders for pitch, speaking rate, expressiveness, reverberation and clarity, and a seed.
+  6. To do: `libs/recipe-format` types and schema for version 3, docs, `voigic doctor` for Parler.
 
 ## Decisions
+
+- Parler-TTS runs with the DirectML build of ONNX Runtime 1.24.4 (Microsoft.ML.OnnxRuntime.DirectML, with DirectML.dll 1.15.4, which its licence lets apps redistribute on Windows). A process loads one ONNX Runtime library, so in a window that uses Parler, Kokoro runs on the processor of that same library. voigic loads DirectML.dll from the runtime folder first, because the copy in System32 can be too old.
+- Parler-TTS calculates in float32 only: float16 calculation made the speech rough (logit error 3 to 5). The voice is a description in the words the model learned, written from 7-step controls, so the same recipe always gives the same description.
 
 - Rust slice folders are snake_case (`features/voice_recipe`), as a Rust module name cannot hold `-`.
 - `libs/core` uses the `features` and `integrations` zones of the plan, not slices directly under `src/`.

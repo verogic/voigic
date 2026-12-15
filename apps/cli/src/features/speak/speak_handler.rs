@@ -3,9 +3,10 @@ use std::process::ExitCode;
 
 use voigic_core::features::doctor::{locate_runtimes, RuntimeOverrides};
 use voigic_core::features::export::write_wav;
+use voigic_core::features::parler_speech::{locate_parler, ParlerSpeaker};
 use voigic_core::features::runtime_install::home_folder;
 use voigic_core::features::speak::{Speaker, Speech};
-use voigic_core::features::voice_recipe::read_voice_recipe;
+use voigic_core::features::voice_recipe::{read_voice_recipe, VoiceRecipe, PARLER_ENGINE_ID};
 
 use super::parse_speak_arguments_algorithm::parse_speak_arguments;
 use super::speak_arguments_contract::SpeakArguments;
@@ -78,6 +79,27 @@ fn open_speaker(parsed: &SpeakArguments) -> Result<Speaker, String> {
     Speaker::open(files).map_err(|e| e.to_string())
 }
 
+/// Speaks sentences with Parler-TTS, in batches, with one loaded model. `--model` names the
+/// model folder and `--onnx-runtime` the ONNX Runtime library, when given.
+fn speak_parler(
+    parsed: &SpeakArguments,
+    items: &[(String, VoiceRecipe)],
+) -> Result<Vec<Speech>, String> {
+    let files = locate_parler(
+        home_folder().as_deref(),
+        parsed.model.as_deref(),
+        parsed.onnx_runtime.as_deref(),
+    )
+    .map_err(|e| e.to_string())?;
+    let mut speaker = ParlerSpeaker::open(&files).map_err(|e| e.to_string())?;
+    if !parsed.json {
+        eprintln!("Parler-TTS runs on the {:?}", speaker.device());
+    }
+    speaker
+        .speak_recipes(items, &mut |_| {})
+        .map_err(|e| e.to_string())
+}
+
 /// Speaks a `--jobs` batch with one loaded model: each job's text into its WAV file, with its
 /// speed in place of the recipe's when given.
 fn speak_batch(parsed: &SpeakArguments) -> Result<usize, String> {
@@ -95,6 +117,23 @@ fn speak_batch(parsed: &SpeakArguments) -> Result<usize, String> {
         }
     };
     let jobs = speak_jobs(&json)?;
+    if recipe.engine.id == PARLER_ENGINE_ID {
+        let items: Vec<(String, VoiceRecipe)> = jobs
+            .iter()
+            .map(|job| {
+                let mut recipe = recipe.clone();
+                if let Some(speed) = job.speed {
+                    recipe.speed = speed;
+                }
+                (job.text.clone(), recipe)
+            })
+            .collect();
+        for (job, speech) in jobs.iter().zip(speak_parler(parsed, &items)?) {
+            write_wav(&job.file, &speech.samples, speech.sample_rate)
+                .map_err(|e| format!("cannot write {}: {e}", job.file.display()))?;
+        }
+        return Ok(jobs.len());
+    }
     let mut speaker = open_speaker(parsed)?;
     for job in &jobs {
         let mut recipe = recipe.clone();
@@ -121,8 +160,12 @@ fn speak(parsed: &SpeakArguments) -> Result<Speech, String> {
     } else {
         parsed.text.clone()
     };
-    let mut speaker = open_speaker(parsed)?;
-    let speech = speaker.speak(&text, &recipe).map_err(|e| e.to_string())?;
+    let speech = if recipe.engine.id == PARLER_ENGINE_ID {
+        speak_parler(parsed, &[(text, recipe)])?.remove(0)
+    } else {
+        let mut speaker = open_speaker(parsed)?;
+        speaker.speak(&text, &recipe).map_err(|e| e.to_string())?
+    };
     write_wav(&parsed.out, &speech.samples, speech.sample_rate)
         .map_err(|e| format!("cannot write {}: {e}", parsed.out.display()))?;
     Ok(speech)

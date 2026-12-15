@@ -2,4 +2,5 @@
 
 pub mod espeak_ng;
 pub mod ffmpeg;
+pub mod hf_tokenizer;
 pub mod onnx_runtime;

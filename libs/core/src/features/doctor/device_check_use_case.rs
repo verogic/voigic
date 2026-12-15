@@ -71,6 +71,7 @@ pub fn check_speaker(speaker: &mut Speaker) -> Result<(DeviceCheck, Speech), Doc
         speed: 1.0,
         pitch_semitones: 0.0,
         transformers: None,
+        parler: None,
     };
     let speech = speaker
         .speak(DEVICE_CHECK_SENTENCE, &recipe)

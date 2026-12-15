@@ -5,6 +5,8 @@ pub const VOICE_RECIPE_FORMAT: &str = "voigic.voice/1";
 /// The format id of a recipe with voice transformers. A voigic version that cannot apply them
 /// refuses the file, so it never speaks the voice with a different sound.
 pub const VOICE_RECIPE_FORMAT_V2: &str = "voigic.voice/2";
+/// The format id of a recipe that speaks with Parler-TTS. Older voigic versions refuse it.
+pub const VOICE_RECIPE_FORMAT_V3: &str = "voigic.voice/3";
 /// The centre frequencies of the equaliser bands, in hertz: a low shelf, three peaks and a high
 /// shelf.
 pub const EQUALISER_BANDS_HZ: [f64; 5] = [120.0, 500.0, 1500.0, 4000.0, 9000.0];
@@ -12,6 +14,18 @@ pub const EQUALISER_BANDS_HZ: [f64; 5] = [120.0, 500.0, 1500.0, 4000.0, 9000.0];
 pub const KOKORO_ENGINE_ID: &str = "kokoro";
 /// The only Kokoro version that voigic speaks with.
 pub const KOKORO_ENGINE_VERSION: &str = "1.0";
+/// The engine id of Parler-TTS, an experimental engine that makes a voice from a description.
+pub const PARLER_ENGINE_ID: &str = "parler-tts";
+/// The only Parler-TTS model that voigic speaks with: parler-tts-mini-v1.
+pub const PARLER_ENGINE_VERSION: &str = "mini-1";
+/// The named speakers that parler-tts-mini-v1 learned. A named speaker keeps the voice the same
+/// from one sentence to the next.
+pub const PARLER_SPEAKERS: [&str; 34] = [
+    "Laura", "Gary", "Jon", "Lea", "Karen", "Rick", "Brenda", "David", "Eileen", "Jordan", "Mike",
+    "Yann", "Joy", "James", "Eric", "Lauren", "Rose", "Will", "Jason", "Aaron", "Naomie", "Alisa",
+    "Patrick", "Jerry", "Tina", "Jenna", "Bill", "Tom", "Carol", "Barbara", "Rebecca", "Anna",
+    "Bruce", "Emily",
+];
 
 /// A voice recipe: the JSON file that fixes a voice completely.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -24,6 +38,8 @@ pub struct VoiceRecipe {
     /// The engine, its version and the sha256 of its model file.
     pub engine: EngineRef,
     /// The voices of the engine and their weights. voigic normalises the weights to a sum of 1.
+    /// Empty for Parler-TTS.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub blend: Vec<BlendEntry>,
     /// The pronunciation.
     pub language: Language,
@@ -32,9 +48,47 @@ pub struct VoiceRecipe {
     /// A field of version 1 that must be 0. Pitch is in [`VoiceRecipe::transformers`].
     #[serde(default, skip_serializing_if = "is_zero")]
     pub pitch_semitones: f64,
-    /// The voice transformers, applied to the speech in a fixed order. Only version 2 has them.
+    /// The voice transformers, applied to the speech in a fixed order. Versions 2 and 3 have them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transformers: Option<VoiceTransformers>,
+    /// The Parler-TTS voice. Only version 3, with the Parler-TTS engine, has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parler: Option<ParlerVoice>,
+}
+
+/// A Parler-TTS voice: the words of its description, as steps. voigic writes the description
+/// from these steps, so the same recipe always gives the same description.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ParlerVoice {
+    /// One of [`PARLER_SPEAKERS`], or none for a voice from the description only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+    /// The gender of a voice without a named speaker. A named speaker has their own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gender: Option<ParlerGender>,
+    /// The pitch, from -3 (very low) to 3 (very high).
+    pub pitch: i8,
+    /// The speaking rate, from -3 (very slowly) to 3 (very fast).
+    pub rate: i8,
+    /// The intonation, from -3 (very monotone) to 3 (very expressive).
+    pub expressiveness: i8,
+    /// The room, from -3 (very roomy) to 3 (very confined).
+    pub reverberation: i8,
+    /// The audio, from -3 (very noisy) to 3 (very clear).
+    pub clarity: i8,
+    /// The seed of the random choices, so the same text gives the same speech.
+    pub seed: u32,
+}
+
+/// The gender of a Parler-TTS voice without a named speaker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ParlerGender {
+    /// A female voice.
+    Female,
+    /// A male voice.
+    Male,
 }
 
 fn is_zero(value: &f64) -> bool {
