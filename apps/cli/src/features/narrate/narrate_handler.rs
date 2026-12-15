@@ -4,11 +4,12 @@ use std::process::ExitCode;
 use voigic_core::features::doctor::{locate_runtimes, RuntimeOverrides};
 use voigic_core::features::export::write_narration;
 use voigic_core::features::narration::{
-    narrate_script, parse_script, Narration, PronunciationList, ScriptKind,
+    narrate_script, narrate_script_parler, parse_script, Narration, PronunciationList, ScriptKind,
 };
+use voigic_core::features::parler_speech::{locate_parler, ParlerSpeaker};
 use voigic_core::features::runtime_install::home_folder;
 use voigic_core::features::speak::Speaker;
-use voigic_core::features::voice_recipe::read_voice_recipe;
+use voigic_core::features::voice_recipe::{read_voice_recipe, PARLER_ENGINE_ID};
 use voigic_core::integrations::ffmpeg::Ffmpeg;
 
 use super::narrate_arguments_contract::NarrateArguments;
@@ -93,35 +94,56 @@ fn narrate(parsed: &NarrateArguments) -> Result<(Narration, Vec<std::path::PathB
         .then(|| Ffmpeg::find(parsed.ffmpeg.as_deref()))
         .transpose()
         .map_err(|e| e.to_string())?;
-    let overrides = RuntimeOverrides {
-        model_folder: parsed.model.clone(),
-        onnx_runtime: parsed.onnx_runtime.clone(),
-        espeak_ng: parsed.espeak_ng.clone(),
-    };
-    let files = locate_runtimes(home_folder().as_deref(), &overrides)
-        .speaker_files()
-        .map_err(|e| e.to_string())?;
-    let mut speaker = Speaker::open(files).map_err(|e| e.to_string())?;
     let script = parse_script(&text, kind);
     let json = parsed.json;
-    let narration = narrate_script(
-        &mut speaker,
-        &recipe,
-        &script,
-        &list,
-        &mut |block, count| {
+    let narration = if recipe.engine.id == PARLER_ENGINE_ID {
+        let files = locate_parler(
+            home_folder().as_deref(),
+            parsed.model.as_deref(),
+            parsed.onnx_runtime.as_deref(),
+        )
+        .map_err(|e| e.to_string())?;
+        let mut speaker = ParlerSpeaker::open(&files).map_err(|e| e.to_string())?;
+        narrate_script_parler(&mut speaker, &recipe, &script, &list, &mut |done, count| {
             if json {
                 println!(
                     "{}",
-                    serde_json::json!({ "event": "block", "block": block, "blocks": count })
+                    serde_json::json!({ "event": "sentences", "done": done, "sentences": count })
                 );
             } else {
-                eprintln!("block {block} of {count}");
+                eprintln!("{done} of {count} sentences");
             }
-            true
-        },
-    )
-    .map_err(|e| e.to_string())?;
+        })
+        .map_err(|e| e.to_string())?
+    } else {
+        let overrides = RuntimeOverrides {
+            model_folder: parsed.model.clone(),
+            onnx_runtime: parsed.onnx_runtime.clone(),
+            espeak_ng: parsed.espeak_ng.clone(),
+        };
+        let files = locate_runtimes(home_folder().as_deref(), &overrides)
+            .speaker_files()
+            .map_err(|e| e.to_string())?;
+        let mut speaker = Speaker::open(files).map_err(|e| e.to_string())?;
+        narrate_script(
+            &mut speaker,
+            &recipe,
+            &script,
+            &list,
+            &mut |block, count| {
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::json!({ "event": "block", "block": block, "blocks": count })
+                    );
+                } else {
+                    eprintln!("block {block} of {count}");
+                }
+                true
+            },
+        )
+        .map_err(|e| e.to_string())?
+    };
     let folder = parsed
         .out
         .parent()

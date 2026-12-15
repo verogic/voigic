@@ -60,6 +60,7 @@ pub fn pick_code(scores: &[f32], temperature: f32, random: &mut SplitMix64) -> i
 #[derive(Debug, Clone)]
 pub struct SentenceCodes {
     random: SplitMix64,
+    limit: usize,
     finished: [bool; PARLER_CODEBOOKS],
     steps: Vec<[i64; PARLER_CODEBOOKS]>,
 }
@@ -70,9 +71,12 @@ impl SentenceCodes {
     /// # Parameters
     ///
     /// - `seed`: the seed of its random choices.
-    pub fn new(seed: u64) -> Self {
+    /// - `limit`: the most steps; after them every codebook ends, so a sentence that rambles
+    ///   stops.
+    pub fn new(seed: u64, limit: usize) -> Self {
         Self {
             random: SplitMix64(seed),
+            limit,
             finished: [false; PARLER_CODEBOOKS],
             steps: Vec::new(),
         }
@@ -98,7 +102,7 @@ impl SentenceCodes {
                 row[END_CODE as usize] = f32::NEG_INFINITY;
             }
             let picked = pick_code(&row, temperature, &mut self.random);
-            *code = if self.finished[codebook] {
+            *code = if self.finished[codebook] || step > self.limit {
                 END_CODE
             } else if step <= codebook {
                 START_CODE
@@ -168,7 +172,7 @@ mod tests {
 
     #[test]
     fn delays_the_codebooks_and_aligns_the_frames() {
-        let mut sentence = SentenceCodes::new(1);
+        let mut sentence = SentenceCodes::new(1, 1000);
         let mut scores = vec![-100.0; PARLER_CODEBOOKS * PARLER_VOCABULARY];
         for codebook in 0..PARLER_CODEBOOKS {
             scores[codebook * PARLER_VOCABULARY + 7] = 10.0;
@@ -187,7 +191,7 @@ mod tests {
 
     #[test]
     fn ends_a_codebook_only_after_the_first_steps() {
-        let mut sentence = SentenceCodes::new(1);
+        let mut sentence = SentenceCodes::new(1, 1000);
         let mut scores = vec![-100.0; PARLER_CODEBOOKS * PARLER_VOCABULARY];
         for codebook in 0..PARLER_CODEBOOKS {
             scores[codebook * PARLER_VOCABULARY + END_CODE as usize] = 10.0;
@@ -197,6 +201,16 @@ mod tests {
             assert_ne!(sentence.choose(&scores, 0.7)[0], END_CODE);
         }
         for _ in 0..PARLER_CODEBOOKS {
+            sentence.choose(&scores, 0.7);
+        }
+        assert!(sentence.done());
+    }
+
+    #[test]
+    fn ends_every_codebook_after_the_limit() {
+        let mut sentence = SentenceCodes::new(1, 12);
+        let scores = vec![0.0; PARLER_CODEBOOKS * PARLER_VOCABULARY];
+        for _ in 0..13 {
             sentence.choose(&scores, 0.7);
         }
         assert!(sentence.done());

@@ -22,7 +22,10 @@ pub use apply_direction_algorithm::{apply_gain, directed_recipe};
 pub use apply_pronunciations_algorithm::{apply_pronunciations, SayPiece};
 pub use assemble_narration_algorithm::assemble_narration;
 pub use direction_contract::{Direction, MelodyDirection};
-pub use narrate_block_use_case::{narrate_block, narrate_script};
+pub use narrate_block_use_case::{
+    narrate_block, narrate_block_from_takes, narrate_script, narrate_script_parler,
+    speak_parler_takes, ParlerTakes,
+};
 pub use narration_contract::{BlockAudio, BlockTiming, Narration, SentenceTiming};
 pub use narration_error::NarrationError;
 pub use parse_script_algorithm::{parse_script, ScriptKind};

@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+
+use crate::features::parler_speech::ParlerSpeaker;
 use crate::features::speak::{Speaker, MAX_PHONEMES};
 use crate::features::voice_recipe::VoiceRecipe;
 
@@ -8,7 +11,7 @@ use super::narration_contract::{BlockAudio, Narration, SentenceTiming};
 use super::narration_error::NarrationError;
 use super::parse_script_algorithm::split_clauses;
 use super::pause_policy::{pause_samples, CLAUSE_PAUSE_SECONDS, SENTENCE_PAUSE_SECONDS};
-use super::pronunciation_contract::PronunciationList;
+use super::pronunciation_contract::{Pronunciation, PronunciationList};
 use super::script_contract::{Block, Script, SentencePart};
 
 /// Speaks one block: each sentence with the recipe and the pronunciation list, the pause tags,
@@ -31,6 +34,191 @@ use super::script_contract::{Block, Script, SentencePart};
 /// Returns [`NarrationError`] when a sentence is too long even at its commas, or speaking fails.
 pub fn narrate_block(
     speaker: &mut Speaker,
+    recipe: &VoiceRecipe,
+    block: &Block,
+    list: &PronunciationList,
+    number: usize,
+) -> Result<BlockAudio, NarrationError> {
+    narrate_block_with(&mut Kokoro(speaker), recipe, block, list, number)
+}
+
+/// The speech of every piece of text of some blocks, made by Parler-TTS in batches before the
+/// blocks are put together.
+#[derive(Debug, Default)]
+pub struct ParlerTakes {
+    speech: HashMap<String, Vec<f32>>,
+}
+
+/// The key of one piece of text and its recipe in [`ParlerTakes`].
+fn take_key(recipe: &VoiceRecipe, text: &str) -> String {
+    format!(
+        "{}\u{0}{text}",
+        serde_json::to_string(recipe).unwrap_or_default()
+    )
+}
+
+/// The text that Parler-TTS says for a piece of a sentence: the respellings of the pronunciation
+/// list apply; IPA entries do not, because Parler-TTS reads text, not phonemes.
+fn parler_text(text: &str, list: &PronunciationList) -> String {
+    let respellings = PronunciationList {
+        entries: list
+            .entries
+            .iter()
+            .filter(|entry| entry.ipa().is_none())
+            .cloned()
+            .collect::<Vec<Pronunciation>>(),
+        ..list.clone()
+    };
+    apply_pronunciations(text, &respellings)
+        .into_iter()
+        .filter_map(|piece| match piece {
+            SayPiece::Text(text) => Some(text),
+            SayPiece::Phonemes(_) => None,
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Speaks every piece of text of some blocks with Parler-TTS, in batches across sentences and
+/// blocks. Each sentence uses the recipe with its direction.
+///
+/// # Parameters
+///
+/// - `speaker`: the loaded Parler-TTS speaker.
+/// - `recipe`: a valid Parler-TTS recipe.
+/// - `blocks`: the blocks to speak.
+/// - `list`: the pronunciation list; only its respellings apply.
+/// - `progress`: called with the pieces done and the piece count.
+///
+/// # Returns
+///
+/// The takes, for [`narrate_block_from_takes`].
+///
+/// # Errors
+///
+/// Returns [`NarrationError::Speak`] when the model fails.
+pub fn speak_parler_takes(
+    speaker: &mut ParlerSpeaker,
+    recipe: &VoiceRecipe,
+    blocks: &[&Block],
+    list: &PronunciationList,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<ParlerTakes, NarrationError> {
+    let mut items: Vec<(String, VoiceRecipe)> = Vec::new();
+    let mut keys = Vec::new();
+    for block in blocks {
+        for sentence in &block.sentences {
+            let voice = sentence
+                .direction
+                .as_ref()
+                .map_or_else(|| recipe.clone(), |d| directed_recipe(recipe, d));
+            for part in &sentence.parts {
+                if let SentencePart::Say(text) = part {
+                    let text = parler_text(text, list);
+                    let key = take_key(&voice, &text);
+                    if !text.is_empty() && !keys.contains(&key) {
+                        keys.push(key);
+                        items.push((text, voice.clone()));
+                    }
+                }
+            }
+        }
+    }
+    let count = items.len();
+    let speech = speaker
+        .speak_recipes(&items, &mut |done| progress(done, count))
+        .map_err(|e| NarrationError::Speak {
+            block: 1,
+            sentence: 1,
+            message: e.to_string(),
+        })?;
+    Ok(ParlerTakes {
+        speech: keys
+            .into_iter()
+            .zip(speech)
+            .map(|(key, speech)| (key, speech.samples))
+            .collect(),
+    })
+}
+
+/// Puts one block together from takes that [`speak_parler_takes`] made, with the pause tags and
+/// the sentence pauses, as [`narrate_block`] does.
+///
+/// # Parameters
+///
+/// - `takes`: the takes of the block's text.
+/// - `recipe`: the recipe the takes were made with.
+/// - `block`: the block.
+/// - `list`: the pronunciation list the takes were made with.
+/// - `number`: the block number, from 1, for the error messages.
+///
+/// # Returns
+///
+/// The audio of the block, with the time of each sentence.
+///
+/// # Errors
+///
+/// Returns [`NarrationError::Speak`] when a take is missing.
+pub fn narrate_block_from_takes(
+    takes: &ParlerTakes,
+    recipe: &VoiceRecipe,
+    block: &Block,
+    list: &PronunciationList,
+    number: usize,
+) -> Result<BlockAudio, NarrationError> {
+    narrate_block_with(&mut Takes(takes), recipe, block, list, number)
+}
+
+/// What says one piece of text in a block.
+trait SaySource {
+    /// The speech of a piece of text with a recipe.
+    fn say(
+        &mut self,
+        recipe: &VoiceRecipe,
+        text: &str,
+        list: &PronunciationList,
+    ) -> Result<Vec<f32>, SayFailure>;
+}
+
+/// Kokoro, which speaks each piece when the block needs it.
+struct Kokoro<'a>(&'a mut Speaker);
+
+impl SaySource for Kokoro<'_> {
+    fn say(
+        &mut self,
+        recipe: &VoiceRecipe,
+        text: &str,
+        list: &PronunciationList,
+    ) -> Result<Vec<f32>, SayFailure> {
+        say(self.0, recipe, text, list)
+    }
+}
+
+/// Parler-TTS takes made before.
+struct Takes<'a>(&'a ParlerTakes);
+
+impl SaySource for Takes<'_> {
+    fn say(
+        &mut self,
+        recipe: &VoiceRecipe,
+        text: &str,
+        list: &PronunciationList,
+    ) -> Result<Vec<f32>, SayFailure> {
+        let text = parler_text(text, list);
+        if text.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.0
+            .speech
+            .get(&take_key(recipe, &text))
+            .cloned()
+            .ok_or_else(|| SayFailure::Speak(format!("no Parler-TTS take for {text:?}")))
+    }
+}
+
+/// Speaks one block with a source of speech.
+fn narrate_block_with(
+    source: &mut dyn SaySource,
     recipe: &VoiceRecipe,
     block: &Block,
     list: &PronunciationList,
@@ -61,17 +249,19 @@ pub fn narrate_block(
                 }
                 SentencePart::Say(text) => {
                     let mut audio =
-                        say(speaker, voice, text, list).map_err(|failure| match failure {
-                            SayFailure::TooLong => NarrationError::SentenceTooLong {
-                                block: number,
-                                sentence: index + 1,
-                            },
-                            SayFailure::Speak(message) => NarrationError::Speak {
-                                block: number,
-                                sentence: index + 1,
-                                message,
-                            },
-                        })?;
+                        source
+                            .say(voice, text, list)
+                            .map_err(|failure| match failure {
+                                SayFailure::TooLong => NarrationError::SentenceTooLong {
+                                    block: number,
+                                    sentence: index + 1,
+                                },
+                                SayFailure::Speak(message) => NarrationError::Speak {
+                                    block: number,
+                                    sentence: index + 1,
+                                    message,
+                                },
+                            })?;
                     apply_gain(&mut audio, gain_db);
                     start.get_or_insert(samples.len());
                     samples.extend_from_slice(&audio);
@@ -132,6 +322,46 @@ pub fn narrate_script(
     }
     Ok(assemble_narration(
         &blocks,
+        crate::features::speak::SAMPLE_RATE,
+    ))
+}
+
+/// Speaks a whole script with Parler-TTS: every sentence in batches first, then block by block.
+///
+/// # Parameters
+///
+/// - `speaker`: the loaded Parler-TTS speaker.
+/// - `recipe`: a valid Parler-TTS recipe.
+/// - `script`: the script.
+/// - `list`: the pronunciation list; only its respellings apply.
+/// - `progress`: called with the pieces done and the piece count.
+///
+/// # Returns
+///
+/// The narration.
+///
+/// # Errors
+///
+/// Returns [`NarrationError::Empty`] for a script with nothing to say, or the error of the model.
+pub fn narrate_script_parler(
+    speaker: &mut ParlerSpeaker,
+    recipe: &VoiceRecipe,
+    script: &Script,
+    list: &PronunciationList,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<Narration, NarrationError> {
+    if script.blocks.is_empty() {
+        return Err(NarrationError::Empty);
+    }
+    let blocks: Vec<&Block> = script.blocks.iter().collect();
+    let takes = speak_parler_takes(speaker, recipe, &blocks, list, progress)?;
+    let audio = blocks
+        .iter()
+        .enumerate()
+        .map(|(index, block)| narrate_block_from_takes(&takes, recipe, block, list, index + 1))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(assemble_narration(
+        &audio,
         crate::features::speak::SAMPLE_RATE,
     ))
 }
@@ -207,4 +437,52 @@ fn speak(
         .speak_recipe_phonemes(phonemes, recipe)
         .map(|speech| speech.samples)
         .map_err(|e| SayFailure::Speak(e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::features::narration::parse_script_algorithm::{parse_script, ScriptKind};
+
+    fn recipe() -> VoiceRecipe {
+        serde_json::from_str(
+            r#"{ "format": "voigic.voice/3", "name": "n",
+              "engine": { "id": "parler-tts", "version": "mini-1", "modelSha256": "x" },
+              "language": "en-gb", "speed": 1.0,
+              "parler": { "pitch": 0, "rate": 0, "expressiveness": 0, "reverberation": 0,
+                "clarity": 0, "seed": 1 } }"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn says_respellings_but_not_ipa_to_parler() {
+        let list: PronunciationList = serde_json::from_str(
+            r#"{ "format": "voigic.pronunciations/1", "entries": [
+              { "word": "pargic", "say": "/ˈpɑːdʒɪk/" }, { "word": "voigic", "say": "voy jick" } ] }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            parler_text("Open pargic and voigic.", &list),
+            "Open pargic and voy jick."
+        );
+    }
+
+    #[test]
+    fn builds_a_block_from_takes_with_its_pauses() {
+        let script = parse_script("One. [1s] Two.", ScriptKind::Text);
+        let block = &script.blocks[0];
+        let list = PronunciationList::default();
+        let mut takes = ParlerTakes::default();
+        for text in ["One.", "Two."] {
+            takes
+                .speech
+                .insert(take_key(&recipe(), text), vec![0.5; 100]);
+        }
+        let audio = narrate_block_from_takes(&takes, &recipe(), block, &list, 1).unwrap();
+        assert_eq!(audio.sentences.len(), 2);
+        assert!(audio.samples.len() > 200 + 24_000);
+        let missing = narrate_block_from_takes(&ParlerTakes::default(), &recipe(), block, &list, 1);
+        assert!(missing.is_err());
+    }
 }

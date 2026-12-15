@@ -10,7 +10,7 @@ use crate::integrations::onnx_runtime::{
 
 use super::parler_description_mapper::parler_description;
 use super::parler_error::ParlerError;
-use super::parler_length_policy::plausible_length;
+use super::parler_length_policy::{longest_seconds, plausible_length};
 use super::parler_sampling_algorithm::{SentenceCodes, SplitMix64};
 use super::speech_rate_algorithm::downsample;
 
@@ -18,6 +18,8 @@ use super::speech_rate_algorithm::downsample;
 const TEMPERATURE: f32 = 0.7;
 /// The most decoder steps of one sentence: about 30 seconds.
 const MAX_STEPS: usize = 2580;
+/// The audio frames in one second of speech.
+const FRAMES_PER_SECOND: f64 = 86.0;
 /// How many times voigic makes a sentence again when its length is not plausible.
 const RETRIES: u32 = 2;
 /// The loudness of every sentence, as root mean square.
@@ -281,15 +283,22 @@ impl ParlerSpeaker {
             descriptions.push(ids(&parler_description(&line.voice))?);
             prompts.push(ids(&line.text)?);
         }
+        let limit = |index: usize| {
+            let line = &lines[index];
+            ((longest_seconds(&line.text, line.voice.rate) * FRAMES_PER_SECOND) as usize
+                + PARLER_CODEBOOKS)
+                .min(MAX_STEPS)
+        };
         let mut sentences: Vec<SentenceCodes> = group
             .iter()
-            .map(|&index| SentenceCodes::new(line_seed(&lines[index], attempt)))
+            .map(|&index| SentenceCodes::new(line_seed(&lines[index], attempt), limit(index)))
             .collect();
         let width = PARLER_CODEBOOKS * PARLER_VOCABULARY;
         let mut scores = self
             .model
             .begin(&descriptions, &prompts)
             .map_err(model_error)?;
+        // Each sentence ends at its own limit, so a sentence that rambles does not hold the batch.
         for _ in 0..MAX_STEPS {
             let codes: Vec<i64> = sentences
                 .iter_mut()
