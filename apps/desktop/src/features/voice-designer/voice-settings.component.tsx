@@ -42,6 +42,7 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
       </Field>
       <Field label={CONTENT.speedLabel}>
         <Slider
+          className='h-8 cursor-pointer'
           aria-label={CONTENT.speedLabel}
           min={SPEED_RANGE.min * 100}
           max={SPEED_RANGE.max * 100}

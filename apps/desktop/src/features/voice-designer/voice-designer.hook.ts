@@ -35,7 +35,6 @@ export interface VoiceDesigner {
   lastFirstMs: number | null
   slots:       Partial<Record<CompareSlot, VoiceRecipe>>
   recipe:      VoiceRecipe | null
-  setName:     (name: string) => void
   setWeight:   (voice: string, weight: number) => void
   setLanguage: (language: VoiceLanguage) => void
   setSpeed:    (speed: number) => void
@@ -124,11 +123,14 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     }
     const target = asNew || file === null ? await pickRecipeToSave(recipeFileName(recipe.name)) : file
     if (target === null) return
+    const fileName = target.split(/[\\/]/).pop() ?? target
+    const name = fileName.replace(/\.json$/i, '')
     try {
-      await callCore('write_recipe_file', { path: target, recipe })
+      await callCore('write_recipe_file', { path: target, recipe: { ...recipe, name } })
+      setVoice((current) => ({ ...current, name }))
       setFile(target)
       setDirty(false)
-      notify({ tone: 'success', title: CONTENT.savedToast(target.split(/[\\/]/).pop() ?? target) })
+      notify({ tone: 'success', title: CONTENT.savedToast(fileName) })
     } catch (error) {
       notify({ tone: 'error', title: CONTENT.saveFailed, detail: String(error) })
     }
@@ -143,7 +145,6 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     lastFirstMs,
     slots,
     recipe,
-    setName:     (name) => { change((current) => ({ ...current, name })) },
     setWeight:   (id, weight) => { change((current) => ({ ...current, blend: withWeight(current.blend, id, weight) })) },
     setLanguage: (language) => { change((current) => ({ ...current, language })) },
     setSpeed:    (speed) => { change((current) => ({ ...current, speed })) },

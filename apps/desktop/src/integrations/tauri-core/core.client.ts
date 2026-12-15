@@ -1,6 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { open, save } from '@tauri-apps/plugin-dialog'
 
 import type { InstallProgress, MenuCommand, NarrationProgress } from './core-payloads.contract'
@@ -116,6 +117,16 @@ export async function onNarrationProgress (onProgress: (progress: NarrationProgr
 
 /** The file filter of voice recipes in the open and save dialogs. */
 const RECIPE_FILTER = [{ name: 'voigic voice recipe', extensions: ['json'] }]
+
+/**
+ * Sets the window title. In a browser it sets the page title.
+ *
+ * @param title - The new title.
+ */
+export async function setWindowTitle (title: string): Promise<void> {
+  if (isTauri()) await getCurrentWindow().setTitle(title)
+  else document.title = title
+}
 
 /**
  * Asks the user for a voice recipe to open.

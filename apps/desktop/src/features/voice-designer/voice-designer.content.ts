@@ -4,13 +4,8 @@ import type { VoiceAccent } from './voice-catalogue.algorithm'
 
 /** The words of the voice designer. */
 export const VOICE_DESIGNER_CONTENT = {
-  nameLabel:       'Voice name',
-  untitled:        'untitled voice',
-  unsaved:         'Not saved',
-  saved:           'Saved',
+  untitled:        'Untitled',
   surprise:        'Surprise me',
-  open:            'Open recipe',
-  save:            'Save recipe',
   voicesLabel:     'Voices',
   designLabel:     'Voice',
   filterLabel:     'Show voices',

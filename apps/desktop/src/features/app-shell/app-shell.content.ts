@@ -12,4 +12,5 @@ export const APP_SHELL_CONTENT = {
   viewLabel:      'View',
   designerTitle:  'Voice designer',
   narrationTitle: 'Narration',
+  windowTitle:    (name: string, dirty: boolean) => `${dirty ? '*' : ''}${name} – voigic`,
 } as const

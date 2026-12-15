@@ -1,5 +1,5 @@
-import { Badge, Button, Input, SplitView } from '@verogic/react'
-import { FolderOpen, Save, Shuffle } from 'lucide-react'
+import { Button, SplitView } from '@verogic/react'
+import { Shuffle } from 'lucide-react'
 import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
@@ -16,8 +16,8 @@ export interface VoiceDesignerProps {
 }
 
 /**
- * The voice designer: the recipe's name and file actions on top, the voices on the left and the
- * voice's settings on the right.
+ * The voice designer: the voices on the left and the voice's settings on the right. The File menu
+ * opens and saves the recipe, and the window title shows its name.
  *
  * @param props - The designer's state and the engine.
  * @returns The designer view.
@@ -28,19 +28,8 @@ export function VoiceDesigner ({ designer, engine }: VoiceDesignerProps): JSX.El
   return (
     <div className='flex h-full min-h-0 flex-col'>
       <div className='flex items-center gap-2 border-b border-border px-3 py-2'>
-        <Input
-          aria-label={CONTENT.nameLabel}
-          className='max-w-72'
-          value={designer.voice.name}
-          onChange={(event) => { designer.setName(event.target.value) }}
-        />
-        {designer.dirty || designer.file === null
-          ? <Badge variant='warning' dot>{CONTENT.unsaved}</Badge>
-          : <Badge variant='success' dot>{CONTENT.saved}</Badge>}
         <div className='ms-auto flex items-center gap-2'>
           <Button variant='outline' disabled={engine === null} onClick={designer.surprise}><Shuffle aria-hidden />{CONTENT.surprise}</Button>
-          <Button variant='ghost' onClick={() => { void designer.open() }}><FolderOpen aria-hidden />{CONTENT.open}</Button>
-          <Button variant='outline' disabled={designer.recipe === null} onClick={() => { void designer.save(false) }}><Save aria-hidden />{CONTENT.save}</Button>
         </div>
       </div>
       <div className='flex min-h-0 flex-1'>

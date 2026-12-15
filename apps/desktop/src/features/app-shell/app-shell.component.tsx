@@ -2,7 +2,7 @@ import { Alert, Badge, Button, SegmentedControl, SegmentedControlItem, Spinner, 
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 
-import { callCore, onFilesDropped, onMenuCommand, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
+import { callCore, onFilesDropped, onMenuCommand, setWindowTitle, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
 import { NarrationView, useNarration } from '../narration'
 import { SetupWizard } from '../setup'
 import { useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
@@ -34,6 +34,10 @@ export function VoigicApp (): JSX.Element {
   const info = engine.kind === 'ready' ? engine.info : null
   const designer = useVoiceDesigner(info, notify)
   const narration = useNarration(designer.recipe, notify)
+
+  useEffect(() => {
+    void setWindowTitle(CONTENT.windowTitle(designer.voice.name, designer.dirty))
+  }, [designer.voice.name, designer.dirty])
 
   const startEngine = useCallback(async () => {
     setEngine({ kind: 'loading' })
