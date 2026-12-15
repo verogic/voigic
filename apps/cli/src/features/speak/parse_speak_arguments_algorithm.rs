@@ -17,8 +17,8 @@ const DEFAULT_OUT: &str = "speech.wav";
 ///
 /// # Errors
 ///
-/// Returns a message when an option is unknown or has no value, or the recipe or the text is
-/// missing.
+/// Returns a message when an option is unknown or has no value, the recipe is missing, or the
+/// text and `--jobs` are both missing or both given.
 pub fn parse_speak_arguments(arguments: &[String]) -> Result<SpeakArguments, String> {
     let mut parsed = SpeakArguments {
         out: PathBuf::from(DEFAULT_OUT),
@@ -39,6 +39,7 @@ pub fn parse_speak_arguments(arguments: &[String]) -> Result<SpeakArguments, Str
             "--model" => parsed.model = Some(PathBuf::from(value()?)),
             "--onnxruntime" => parsed.onnx_runtime = Some(PathBuf::from(value()?)),
             "--espeak-ng" => parsed.espeak_ng = Some(PathBuf::from(value()?)),
+            "--jobs" => parsed.jobs = Some(value()?),
             "--json" => parsed.json = true,
             option if option.starts_with("--") => return Err(format!("unknown option {option}")),
             _ if text.is_some() => return Err("give the text as one argument, in quotes".into()),
@@ -46,7 +47,11 @@ pub fn parse_speak_arguments(arguments: &[String]) -> Result<SpeakArguments, Str
         }
     }
     parsed.recipe = recipe.ok_or("--recipe is missing")?;
-    parsed.text = text.ok_or("the text is missing")?;
+    match (&parsed.jobs, text) {
+        (Some(_), Some(_)) => return Err("give the text or --jobs, not both".into()),
+        (Some(_), None) => {}
+        (None, text) => parsed.text = text.ok_or("the text is missing")?,
+    }
     Ok(parsed)
 }
 
@@ -65,6 +70,15 @@ mod tests {
         assert_eq!(parsed.text, "Hello.");
         assert_eq!(parsed.out, PathBuf::from("speech.wav"));
         assert!(!parsed.json);
+    }
+
+    #[test]
+    fn reads_a_jobs_batch_in_place_of_the_text() {
+        let parsed = parse_speak_arguments(&args(&["--recipe", "r.json", "--jobs", "-"])).unwrap();
+        assert_eq!(parsed.jobs.as_deref(), Some("-"));
+        assert!(
+            parse_speak_arguments(&args(&["--recipe", "r.json", "--jobs", "-", "Hi."])).is_err()
+        );
     }
 
     #[test]

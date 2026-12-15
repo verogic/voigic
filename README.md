@@ -59,6 +59,7 @@ voigic doctor --speak           what voigic found, then a test sentence that mus
 voigic speak --recipe docs/examples/verogic-narrator.json "Give your videos a consistent, original voice."
 voigic speak --recipe r.json --out intro.wav --json "Text"    one JSON object: ok, file, seconds, sampleRate, samples, phonemes
 echo Text | voigic speak --recipe r.json -                       the text from standard input
+voigic speak --recipe r.json --jobs jobs.json                    a batch of { text, file, speed }, one model load (docs/bridge.md)
 ```
 
 ## Narrate

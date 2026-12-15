@@ -34,7 +34,7 @@ Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/de
 
 ## Remaining
 
-- Milestone 5 (bridge) changes the website repository, which this work may not touch. What it needs is in the decisions table of the session report: `website/videos/tools/write-narration.ts` calls `voigic narrate --json` (or `voigic speak --recipe`) in place of `speak-kokoro.py`.
+- Milestone 5 (bridge): voigic's side is done. `voigic speak --jobs` reads the same `{ text, file, speed }` list as the website's `speak-kokoro.py` and loads the model once (tested with real speech). The website change is the founder's: [docs/bridge.md](docs/bridge.md) gives the exact edit of `website/videos/tools/write-narration.ts`.
 - Milestone 6 (release), prepared on 2026-12-15: ADR 0010 (window hardening), `.github/workflows/release.yml` (a `v*` tag builds the installer into a draft release; not run yet), the desktop crates in `docs/licences.md`. The installer was tested on this PC: silent install into a folder, the installed window opened, silent uninstall left no files, registry entry or shortcut.
 - Still the founder's: push the local commits; choose the first version number (now 0.0.0); buy a code-signing certificate and sign; publish the release; the product page on verogic.com; the claims register; the lawyer's check of the espeak-ng reading; the third-party notices file (MPL-2.0 crates included).
 - GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.

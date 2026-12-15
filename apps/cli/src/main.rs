@@ -9,6 +9,7 @@ use std::process::ExitCode;
 const USAGE: &str = "\
   voigic speak --recipe <file> [--out <file.wav>] [--model <folder>] [--onnxruntime <file>]
                [--espeak-ng <program>] [--json] <text | ->
+  voigic speak --recipe <file> --jobs <file | ->      a JSON list of { text, file, speed }, one model load
   voigic narrate --recipe <file> --script <file.txt|file.md> [--out <folder/name>]
                  [--pronunciations <file>] [--mp3] [--ffmpeg <program>] [--json]
   voigic doctor [--speak] [--json] [--model <folder>] [--onnxruntime <file>] [--espeak-ng <program>]
