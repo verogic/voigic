@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { callCore } from '../../../integrations/tauri-core'
+import { useOllamaModels } from '../../../shared/ollama-models'
 import { ANSWER_SCHEMA, describeQuestion, INSTRUCTIONS, settingChanges, settingsFromAnswer, type SettingChange, type VoiceSettings } from './describe-voice.algorithm'
-
-/** Where the model choice is kept between starts. */
-const MODEL_KEY = 'voigic.describe.model'
 
 /** What {@link useDescribeVoice} gives. */
 export interface DescribeVoice {
@@ -33,33 +31,13 @@ export interface DescribeVoice {
  * @returns The state and the actions of the Describe tab.
  */
 export function useDescribeVoice (current: VoiceSettings, apply: (settings: VoiceSettings) => void): DescribeVoice {
-  const [models, setModels] = useState<string[] | null>(null)
-  const [model, setChosen] = useState<string | null>(() => globalThis.localStorage?.getItem(MODEL_KEY) ?? null)
+  const ollama = useOllamaModels()
   const [description, setDescription] = useState('')
   const [asking, setAsking] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [changes, setChanges] = useState<SettingChange[] | null>(null)
   const [undoTo, setUndoTo] = useState<VoiceSettings | null>(null)
-  const [looks, setLooks] = useState(0)
-
-  useEffect(() => {
-    let live = true
-    const look = async (): Promise<void> => {
-      try {
-        const found = await callCore<string[]>('ollama_models')
-        if (live) setModels(found)
-      } catch (error) {
-        if (!live) return
-        setModels([])
-        setFailure(String(error))
-      }
-    }
-    void look()
-
-    return () => { live = false }
-  }, [looks])
-
-  const chosen = models !== null && models.length > 0 ? (model !== null && models.includes(model) ? model : models[0]) : null
+  const chosen = ollama.model
 
   const ask = useCallback(async () => {
     if (chosen === null || description.trim() === '') return
@@ -79,28 +57,24 @@ export function useDescribeVoice (current: VoiceSettings, apply: (settings: Voic
   }, [chosen, description, current, apply, undoTo])
 
   return {
-    models,
+    models:   ollama.models,
     model:    chosen,
-    setModel: (next) => {
-      setChosen(next)
-      globalThis.localStorage?.setItem(MODEL_KEY, next)
-    },
+    setModel: ollama.setModel,
     description,
     setDescription,
     asking,
-    failure,
+    failure:  failure ?? ollama.failure,
     changes,
     ask,
-    keep: () => { setChanges(null); setUndoTo(null) },
+    keep:     () => {
+      setChanges(null)
+      setUndoTo(null)
+    },
     undo: () => {
       if (undoTo !== null) apply(undoTo)
       setChanges(null)
       setUndoTo(null)
     },
-    lookAgain: () => {
-      setModels(null)
-      setFailure(null)
-      setLooks((count) => count + 1)
-    },
+    lookAgain: ollama.lookAgain,
   }
 }

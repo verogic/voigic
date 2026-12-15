@@ -1,3 +1,4 @@
+use super::direction_contract::Direction;
 use super::script_contract::{Block, Script, Sentence, SentencePart};
 
 /// What kind of file a script is.
@@ -131,6 +132,20 @@ fn pause_tag(chars: &[char]) -> Option<(f32, usize)> {
     Some((seconds, close + 1))
 }
 
+/// Reads a direction tag, such as `[speed=1.2 gain=+3]`, at the start of `chars`.
+///
+/// # Returns
+///
+/// The direction and the length of the tag in characters, or `None` when it is not one.
+fn direction_tag(chars: &[char]) -> Option<(Direction, usize)> {
+    if chars.first() != Some(&'[') {
+        return None;
+    }
+    let close = chars.iter().position(|&c| c == ']')?;
+    let inside: String = chars[1..close].iter().collect();
+    Direction::parse(&inside).map(|direction| (direction, close + 1))
+}
+
 /// True when the text before a full stop ends with a known abbreviation.
 fn ends_with_abbreviation(text: &str) -> bool {
     let word = text
@@ -156,6 +171,12 @@ fn parse_paragraph(paragraph: &str) -> Block {
         buffer.clear();
     };
     while index < chars.len() {
+        if let Some((direction, length)) = direction_tag(&chars[index..]) {
+            flush(&mut buffer, &mut current);
+            current.direction = Some(direction);
+            index += length;
+            continue;
+        }
         if let Some((seconds, length)) = pause_tag(&chars[index..]) {
             flush(&mut buffer, &mut current);
             current.parts.push(SentencePart::Pause(seconds));
@@ -237,6 +258,22 @@ mod tests {
 
     fn say(text: &str) -> SentencePart {
         SentencePart::Say(text.to_owned())
+    }
+
+    #[test]
+    fn gives_a_direction_to_its_sentence_only() {
+        let script = parse_script(
+            "Calm start. [speed=1.2 gain=+3] Now louder! Back to normal.",
+            ScriptKind::Text,
+        );
+        let sentences = &script.blocks[0].sentences;
+        assert_eq!(sentences.len(), 3);
+        assert_eq!(sentences[0].direction, None);
+        let direction = sentences[1].direction.as_ref().unwrap();
+        assert_eq!((direction.speed, direction.gain_db), (1.2, 3.0));
+        assert_eq!(sentences[1].text(), "Now louder!");
+        assert_eq!(sentences[2].direction, None);
+        assert_eq!(sentences[2].text(), "Back to normal.");
     }
 
     #[test]

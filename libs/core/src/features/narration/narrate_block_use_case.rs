@@ -1,6 +1,7 @@
 use crate::features::speak::{Speaker, MAX_PHONEMES};
 use crate::features::voice_recipe::VoiceRecipe;
 
+use super::apply_direction_algorithm::{apply_gain, directed_recipe};
 use super::apply_pronunciations_algorithm::{apply_pronunciations, SayPiece};
 use super::assemble_narration_algorithm::assemble_narration;
 use super::narration_contract::{BlockAudio, Narration, SentenceTiming};
@@ -45,6 +46,12 @@ pub fn narrate_block(
                 0.0,
             );
         }
+        let directed = sentence
+            .direction
+            .as_ref()
+            .map(|direction| directed_recipe(recipe, direction));
+        let voice = directed.as_ref().unwrap_or(recipe);
+        let gain_db = sentence.direction.as_ref().map_or(0.0, |d| d.gain_db);
         let mut start = None;
         let mut end = samples.len();
         for part in &sentence.parts {
@@ -53,8 +60,8 @@ pub fn narrate_block(
                     samples.resize(samples.len() + pause_samples(*seconds, sample_rate), 0.0);
                 }
                 SentencePart::Say(text) => {
-                    let audio =
-                        say(speaker, recipe, text, list).map_err(|failure| match failure {
+                    let mut audio =
+                        say(speaker, voice, text, list).map_err(|failure| match failure {
                             SayFailure::TooLong => NarrationError::SentenceTooLong {
                                 block: number,
                                 sentence: index + 1,
@@ -65,6 +72,7 @@ pub fn narrate_block(
                                 message,
                             },
                         })?;
+                    apply_gain(&mut audio, gain_db);
                     start.get_or_insert(samples.len());
                     samples.extend_from_slice(&audio);
                     end = samples.len();

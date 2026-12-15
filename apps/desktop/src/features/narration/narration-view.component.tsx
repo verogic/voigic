@@ -1,8 +1,9 @@
 import { Badge, Button, Inspector, Progress, SplitView, Switch, Text, Textarea } from '@verogic/react'
 import { FolderOpen, Play, ScrollText, Square } from 'lucide-react'
-import { useId, type JSX } from 'react'
+import { useId, useState, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
+import { SentenceDirectionPanel, withTag } from './directions'
 import { NarrationBlocks } from './narration-blocks.component'
 import { NarrationExport } from './narration-export.component'
 import { NARRATION_CONTENT as CONTENT } from './narration.content'
@@ -27,6 +28,7 @@ export interface NarrationViewProps {
  */
 export function NarrationView ({ narration, engine, voiceName }: NarrationViewProps): JSX.Element {
   const markdownId = useId()
+  const [cursor, setCursor] = useState(0)
   const { summary, progress, running, stale } = narration
   const canNarrate = engine !== null && voiceName !== null && narration.script.trim() !== ''
   const blocker = engine === null ? CONTENT.needEngine : (voiceName === null ? CONTENT.needRecipe : null)
@@ -39,6 +41,7 @@ export function NarrationView ({ narration, engine, voiceName }: NarrationViewPr
         placeholder={CONTENT.scriptPlaceholder}
         value={narration.script}
         onChange={(event) => { narration.setScript(event.target.value) }}
+        onSelect={(event) => { setCursor(event.currentTarget.selectionStart) }}
       />
       <Text size='xs' tone='muted'>{CONTENT.scriptHint}</Text>
     </div>
@@ -79,6 +82,7 @@ export function NarrationView ({ narration, engine, voiceName }: NarrationViewPr
       subtitle={summary === null ? undefined : clockTime(summary.seconds)}
       tabs={[
         { value: 'blocks', label: CONTENT.blocksTab, content: <NarrationBlocks narration={narration} /> },
+        { value: 'directions', label: CONTENT.directionsTab, content: <SentenceDirectionPanel onInsert={(tag) => { narration.setScript(withTag(narration.script, cursor, tag)) }} /> },
         { value: 'words', label: CONTENT.wordsTab, content: <PronunciationEditor narration={narration} /> },
         { value: 'export', label: CONTENT.exportTab, content: <NarrationExport narration={narration} /> },
       ]}

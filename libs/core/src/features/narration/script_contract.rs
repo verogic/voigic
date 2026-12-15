@@ -1,3 +1,5 @@
+use super::direction_contract::Direction;
+
 /// One piece of a sentence: text to say, or a pause tag.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SentencePart {
@@ -12,6 +14,8 @@ pub enum SentencePart {
 pub struct Sentence {
     /// The text and the pauses, in order.
     pub parts: Vec<SentencePart>,
+    /// How the sentence differs from the voice, from a direction tag, if any.
+    pub direction: Option<Direction>,
 }
 
 impl Sentence {
