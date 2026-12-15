@@ -12,5 +12,5 @@
       "version": "1.99.1"
     }
   },
-  "postCreateCommand": "npm install --global --registry https://registry.npmjs.org/ monosmith@^3 && SMITH_VERSION=3.20.2 smith --version && PATH=\"$HOME/.local/bin\":\"$PATH\" smith ci setup"
+  "postCreateCommand": "npm install --global --registry https://registry.npmjs.org/ monosmith@^3 && SMITH_VERSION=3.23.1 smith --version && PATH=\"$HOME/.local/bin\":\"$PATH\" smith ci setup"
 }
