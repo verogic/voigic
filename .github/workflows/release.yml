@@ -19,17 +19,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: npm
+      # No npm or Cargo cache: a release runs rarely, and a cache on each tag would only use the free quota.
       # rustup on the runner reads rust-toolchain.toml, so Rust is the pinned 1.99.1.
       - run: npm ci
       - name: Build the app and the NSIS installer
         working-directory: apps/desktop
         run: npx tauri build
+      # The draft release keeps the installer, so the artefact is only for a manual run and lives one day.
       - name: Keep the installer as a workflow artefact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: voigic-windows-installer
           path: dist/cargo/release/bundle/nsis/*.exe
+          retention-days: 1
       - name: Attach it to a draft release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
