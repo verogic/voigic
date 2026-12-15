@@ -9,6 +9,7 @@ Written 2026-12-15. This page records **what voigic uses and under which licence
 | voigic code | shipped | MIT (`LICENSE`, ADR 0003, proposed) |
 | Tauri 2 and its crates | linked into the desktop app | permissive (MIT OR Apache-2.0); list them when the first release is built |
 | ONNX Runtime | a library file loaded at run time through the `ort` crate (ADR 0008); not yet packaged | MIT |
+| Mandarin word readings (`libs/core/src/features/mandarin_phonemes/word_readings.tsv`) | built in: 15 055 words of jieba's dictionary with pypinyin's reading, made by `tools/make_mandarin_readings.py` | MIT (jieba, pypinyin and its phrase-pinyin-data) |
 | Kokoro v1.0 model and voices | **not packaged**: downloaded on first use from the official release, pinned by sha256, with consent | Apache-2.0 |
 | **espeak-ng** | **not packaged and never linked**: downloaded by the user with consent from the official GitHub release, and run as a separate program (ADR 0007) | GPL-3.0; nothing of it is linked or shipped, so its licence does not reach voigic |
 | **FFmpeg** | **not installed by voigic**: the app finds it or shows the install command, and runs it as a separate program for MP3 | LGPL or GPL, by build; the user's build decides |
