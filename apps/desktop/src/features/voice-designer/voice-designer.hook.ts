@@ -40,6 +40,8 @@ export interface VoiceDesigner {
   setLanguage:     (language: VoiceLanguage) => void
   setSpeed:        (speed: number) => void
   setTransformers: (transformers: VoiceTransformers | undefined) => void
+  /** Sets the speed and the transformers together, as one change. */
+  setSettings:     (settings: { speed: number, transformers?: VoiceTransformers }) => void
   setSentence:     (sentence: string) => void
   surprise:        () => void
   newVoice:        () => void
@@ -151,6 +153,7 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     setLanguage:     (language) => { change((current) => ({ ...current, language })) },
     setSpeed:        (speed) => { change((current) => ({ ...current, speed })) },
     setTransformers: (transformers) => { change((current) => ({ ...current, transformers })) },
+    setSettings:     ({ speed, transformers }) => { change((current) => ({ ...current, speed, transformers })) },
     setSentence,
     surprise:        () => {
       if (engine === null) return

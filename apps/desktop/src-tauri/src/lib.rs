@@ -3,8 +3,10 @@
 //! files that the system asks voigic to open.
 
 mod features;
+mod integrations;
 
 use features::app_menu::setup_app_menu;
+use features::describe_voice::describe_voice_handler;
 use features::engine::Engine;
 use features::launch_files::{receive_launch_files, recipe_paths, take_launch_files, LaunchFiles};
 use features::narration::{narration_handler, NarrationStore};
@@ -51,6 +53,8 @@ pub fn run() {
             voice_designer_handler::speak_text,
             voice_designer_handler::read_recipe_file,
             voice_designer_handler::write_recipe_file,
+            describe_voice_handler::ollama_models,
+            describe_voice_handler::describe_voice,
             narration_handler::narrate_script,
             narration_handler::stop_narration,
             narration_handler::narration_audio,

@@ -153,6 +153,13 @@ export const browserCore: BrowserCore = {
       }
       case 'cancel_install': { return null
       }
+      case 'ollama_models': { return ['qwen3:8b']
+      }
+      case 'describe_voice': {
+        await wait(600)
+
+        return { speed: 0.9, pitchSemitones: 0, formantSemitones: -1, equaliserDb: [0, 3, 0, -3, -2], attack: -20, sustain: 10, compression: 0, melody: 'keep', melodyScale: 'pentatonic', melodyRangeSemitones: 6, melodyNotesPerSecond: 3, melodyAmount: 70, melodyGlideMs: 40 }
+      }
       case 'optional_runtime': {
         const runtime = String(args?.runtime)
 

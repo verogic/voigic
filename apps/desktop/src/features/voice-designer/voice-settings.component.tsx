@@ -5,6 +5,7 @@ import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
 import { CompareSlots } from './compare-slots.component'
+import { DescribePanel } from './describe'
 import { JapaneseDictionaryNotice } from './japanese-dictionary'
 import { TransformersPanel } from './transformers'
 import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
@@ -130,6 +131,11 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
           value:   'transformers',
           label:   CONTENT.tabTransformers,
           content: <TransformersPanel value={voice.transformers} voiceOptions={voiceOptions} onChange={designer.setTransformers} />,
+        },
+        {
+          value:   'describe',
+          label:   CONTENT.tabDescribe,
+          content: <DescribePanel value={{ speed: voice.speed, transformers: voice.transformers }} onChange={designer.setSettings} />,
         },
         {
           value:   'compare',

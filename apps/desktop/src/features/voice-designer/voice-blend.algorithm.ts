@@ -1,4 +1,4 @@
-import { compactTransformers, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, type BlendEntry, type VoiceLanguage, type VoiceRecipe, type VoiceTransformers } from '@voigic/recipe-format'
+import { compactTransformers, SPEED_RANGE, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, type BlendEntry, type VoiceLanguage, type VoiceRecipe, type VoiceTransformers } from '@voigic/recipe-format'
 import { RECIPE_EXTENSION } from './recipe-file.policy'
 
 /** The weight of each voice, from 0 (not in the blend) to 1. */
@@ -15,7 +15,7 @@ export interface DesignedVoice {
 }
 
 /** The slowest and fastest speeds of a recipe. */
-export const SPEED_RANGE = { min: 0.5, max: 2 } as const
+export { SPEED_RANGE } from '@voigic/recipe-format'
 
 /**
  * The voices in the blend, the heaviest first, with weights rounded to 3 decimals.

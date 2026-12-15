@@ -19,6 +19,7 @@ export const VOICE_DESIGNER_CONTENT = {
   tabVoice:        'Voice',
   tabCompare:      'Compare',
   tabTransformers: 'Transformers',
+  tabDescribe:     'Describe',
   tabRecipe:       'Recipe',
   languageLabel:   'Pronunciation',
   speedLabel:      'Speed',
