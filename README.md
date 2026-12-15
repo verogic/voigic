@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/brand/voigic-symbol.svg" alt="voigic" width="128">
+</p>
+
 # voigic
 
 Give your videos a consistent, original voice, without cloning anyone.

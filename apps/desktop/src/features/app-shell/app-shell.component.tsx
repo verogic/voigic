@@ -10,7 +10,7 @@ import { THEME } from './theme.config'
  */
 export function VoigicApp () {
   return (
-    <ThemeRoot product={THEME.product} density={THEME.density} className='min-h-screen'>
+    <ThemeRoot product={THEME.product} hue={THEME.hue} density={THEME.density} className='min-h-screen'>
       <AppShell product={THEME.product} brand='logo' nav={[]}>
         <p>{APP_SHELL_CONTENT.placeholder}</p>
       </AppShell>

@@ -27,7 +27,7 @@ Last update: 2026-12-15 (milestone 1). The plan is the founder's `apps/voigic/de
 - Milestone 1, open check: run with the real espeak-ng program (`cargo test -p voigic-core --test golden_speech_test -- --ignored phonemes`). espeak-ng is not on this computer yet. If its phonemes differ from the library's, record the differences and decide.
 - Milestone 2 is next after that.
 - The repository is local only. No GitHub repository and no push yet: the founder decides.
-- `@verogic/react` has no voigic product. The window uses the verogic accent (`theme.config.ts`) until voigic gets a hue, a logo and a wordmark in the design system.
+- Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). Until an npm release knows voigic, the window uses `data-hue="pink"`.
 - The Jest projects run with `--passWithNoTests`: `libs/recipe-format` holds types and a schema only, and the desktop app has no screen yet.
 - The window was built but not opened (`npm run tauri dev`).
 
