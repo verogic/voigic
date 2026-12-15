@@ -64,6 +64,60 @@ pub struct InstallPlan {
     pub platform: String,
     /// Where it goes: `<home>/.voigic/runtimes/<runtime>/<version>`.
     pub folder: PathBuf,
+    /// The system packages that install it instead of the files, on a system with no official
+    /// download (espeak-ng on macOS and Linux). Empty when the files install it.
+    pub packages: Vec<SystemPackage>,
+}
+
+/// A package of the system's package manager that installs a runtime.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct SystemPackage {
+    /// The package manager's program: `brew`, `apt-get`, `dnf`, `pacman` or `zypper`.
+    pub manager: String,
+    /// The package's name.
+    pub name: String,
+    /// The program that the package installs, such as `espeak-ng`.
+    pub program: String,
+}
+
+impl SystemPackage {
+    /// Whether the manager needs the administrator: every Linux manager does, Homebrew does not.
+    ///
+    /// # Returns
+    ///
+    /// `true` unless the manager is `brew`.
+    pub fn needs_admin(&self) -> bool {
+        self.manager != "brew"
+    }
+
+    /// The arguments that install the package without questions.
+    ///
+    /// # Returns
+    ///
+    /// For example `["install", "-y", "espeak-ng"]` for `apt-get`.
+    pub fn install_args(&self) -> Vec<String> {
+        let quiet: &[&str] = match self.manager.as_str() {
+            "apt-get" | "dnf" => &["install", "-y"],
+            "pacman" => &["-S", "--noconfirm"],
+            "zypper" => &["--non-interactive", "install"],
+            _ => &["install"],
+        };
+        quiet
+            .iter()
+            .map(ToString::to_string)
+            .chain([self.name.clone()])
+            .collect()
+    }
+
+    /// The command that a person types to install the package.
+    ///
+    /// # Returns
+    ///
+    /// For example `sudo apt-get install -y espeak-ng`.
+    pub fn command(&self) -> String {
+        let admin = if self.needs_admin() { "sudo " } else { "" };
+        format!("{admin}{} {}", self.manager, self.install_args().join(" "))
+    }
 }
 
 impl InstallPlan {
@@ -110,7 +164,8 @@ impl InstallPlan {
             "folder": self.folder,
             "command": self.command(),
             "otherCommands": self.other_commands,
-            "needsAdmin": false,
+            "needsAdmin": self.packages.iter().any(SystemPackage::needs_admin),
+            "packageCommands": self.packages.iter().map(SystemPackage::command).collect::<Vec<_>>(),
         })
     }
 }
@@ -136,6 +191,8 @@ pub enum InstallStep {
     Verifying,
     /// voigic extracts an archive.
     Extracting,
+    /// The system's package manager installs it.
+    Installing,
 }
 
 impl InstallStep {
@@ -150,6 +207,7 @@ impl InstallStep {
             InstallStep::Copying => "copying",
             InstallStep::Verifying => "verifying",
             InstallStep::Extracting => "extracting",
+            InstallStep::Installing => "installing",
         }
     }
 }

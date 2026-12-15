@@ -71,6 +71,7 @@ function plan (runtime: string, title: string, version: string, licence: string,
     command:            `voigic install ${runtime} --yes`,
     otherCommands:      runtime === 'espeak-ng' ? ['winget install --id eSpeak-NG.eSpeak-NG --version 1.52.0'] : [],
     needsAdmin:         false,
+    packageCommands:    [],
   }
 }
 

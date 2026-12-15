@@ -1,4 +1,5 @@
 use crate::shared::background_process::background_command;
+use crate::shared::system_programs::find_program;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -31,7 +32,7 @@ impl EspeakNg {
     }
 
     /// Finds espeak-ng: the given program, then [`ESPEAK_NG_ENV`], then the PATH, then the
-    /// usual install folder on Windows.
+    /// usual install folder on Windows, then the Homebrew and Linux package folders.
     ///
     /// When the program's folder holds `espeak-ng-data`, that folder becomes the data path.
     /// An espeak-ng that was extracted but not installed (no registry entry) needs it, or it
@@ -64,12 +65,15 @@ impl EspeakNg {
             .unwrap_or_default();
         let installed =
             cfg!(windows).then(|| PathBuf::from(r"C:\Program Files\eSpeak NG").join(name));
+        // Homebrew and the Linux package managers, which a desktop app's PATH can leave out.
+        let packaged = find_program(name);
         explicit
             .map(Path::to_path_buf)
             .into_iter()
             .chain(from_env)
             .chain(on_path)
             .chain(installed)
+            .chain(packaged)
             .find(|candidate| candidate.is_file())
             .map(|program| {
                 let data = Self::data_beside(&program);

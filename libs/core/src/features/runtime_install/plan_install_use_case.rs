@@ -4,7 +4,7 @@ use std::path::Path;
 use serde::Deserialize;
 
 use super::install_error::InstallError;
-use super::install_plan_contract::{InstallPlan, LicenceInfo, PlannedFile};
+use super::install_plan_contract::{InstallPlan, LicenceInfo, PlannedFile, SystemPackage};
 use super::managed_runtime_store::runtime_folder;
 
 const DOWNLOADS: &str = include_str!("runtime_downloads.json");
@@ -27,6 +27,9 @@ struct RuntimeEntry {
     program: String,
     other_commands: Vec<String>,
     downloads: BTreeMap<String, Vec<Download>>,
+    /// System packages by operating system (`macos`, `linux`), for a system with no download.
+    #[serde(default)]
+    packages: BTreeMap<String, Vec<SystemPackage>>,
 }
 
 #[derive(Deserialize)]
@@ -38,6 +41,9 @@ struct Download {
     archive: String,
     /// The main file for this platform, when it differs from the runtime's.
     program: Option<String>,
+    /// The version for this platform, when it differs from the runtime's (the last ONNX Runtime
+    /// built for Intel Macs is older).
+    version: Option<String>,
 }
 
 /// `<os>-<arch>` of this computer, as the downloads list names it.
@@ -88,23 +94,43 @@ pub fn plan_install(
         .runtimes
         .remove(runtime)
         .ok_or_else(|| InstallError::UnknownRuntime(runtime.to_string()))?;
-    let files = entry
+    let os = platform.split('-').next().unwrap_or(platform);
+    let downloads = entry
         .downloads
         .get(platform)
-        .or_else(|| entry.downloads.get(ANY_PLATFORM))
-        .ok_or_else(|| InstallError::NoDownloadFor {
+        .or_else(|| entry.downloads.get(ANY_PLATFORM));
+    let packages = entry
+        .packages
+        .get(os)
+        .filter(|_| downloads.is_none())
+        .cloned()
+        .unwrap_or_default();
+    if downloads.is_none() && packages.is_empty() {
+        return Err(InstallError::NoDownloadFor {
             runtime: runtime.to_string(),
             platform: platform.to_string(),
-        })?;
+        });
+    }
+    let files = downloads.map(Vec::as_slice).unwrap_or_default();
     let program = files
         .iter()
         .find_map(|file| file.program.clone())
+        .or_else(|| packages.first().map(|package| package.program.clone()))
         .unwrap_or(entry.program);
+    let version = files
+        .iter()
+        .find_map(|file| file.version.clone())
+        .unwrap_or(entry.version);
+    let other_commands = if packages.is_empty() {
+        entry.other_commands
+    } else {
+        packages.iter().map(SystemPackage::command).collect()
+    };
     Ok(InstallPlan {
         runtime: runtime.to_string(),
         title: entry.title,
-        folder: runtime_folder(home, runtime).join(&entry.version),
-        version: entry.version,
+        folder: runtime_folder(home, runtime).join(&version),
+        version,
         licence: entry.licence,
         source: entry.source,
         files: files
@@ -117,8 +143,9 @@ pub fn plan_install(
             })
             .collect(),
         program,
-        other_commands: entry.other_commands,
+        other_commands,
         platform: platform.to_string(),
+        packages,
     })
 }
 
@@ -164,6 +191,58 @@ mod tests {
         assert!(arm.program.contains("win-arm64"));
         let x64 = plan_install("onnxruntime", "windows-x86_64", Path::new("h")).unwrap();
         assert!(x64.program.contains("win-x64"));
+    }
+
+    #[test]
+    fn onnx_runtime_has_a_pinned_archive_on_macos_and_linux() {
+        for platform in [
+            "macos-aarch64",
+            "macos-x86_64",
+            "linux-x86_64",
+            "linux-aarch64",
+        ] {
+            let plan = plan_install("onnxruntime", platform, Path::new("h")).unwrap();
+            assert_eq!(plan.files.len(), 1, "{platform}");
+            assert_eq!(plan.files[0].archive, "tgz");
+            assert_eq!(plan.files[0].sha256.len(), 64);
+            assert!(plan.program.contains("/lib/libonnxruntime."), "{platform}");
+            assert!(plan.packages.is_empty());
+        }
+    }
+
+    #[test]
+    fn the_intel_mac_gets_the_last_onnx_runtime_built_for_it() {
+        let plan = plan_install("onnxruntime", "macos-x86_64", Path::new("h")).unwrap();
+        assert_eq!(plan.version, "1.23.2");
+        assert!(plan.folder.ends_with(".voigic/runtimes/onnxruntime/1.23.2"));
+        assert!(plan.program.ends_with("libonnxruntime.1.23.2.dylib"));
+    }
+
+    #[test]
+    fn espeak_ng_comes_from_the_package_manager_on_macos_and_linux() {
+        let mac = plan_install("espeak-ng", "macos-aarch64", Path::new("h")).unwrap();
+        assert!(mac.files.is_empty());
+        assert_eq!(mac.packages[0].manager, "brew");
+        assert_eq!(mac.program, "espeak-ng");
+        assert_eq!(mac.other_commands, ["brew install espeak-ng"]);
+        let linux = plan_install("espeak-ng", "linux-x86_64", Path::new("h")).unwrap();
+        let managers: Vec<&str> = linux
+            .packages
+            .iter()
+            .map(|package| package.manager.as_str())
+            .collect();
+        assert_eq!(managers, ["apt-get", "dnf", "pacman", "zypper"]);
+        assert_eq!(linux.other_commands[0], "sudo apt-get install -y espeak-ng");
+        assert_eq!(
+            linux.other_commands[2],
+            "sudo pacman -S --noconfirm espeak-ng"
+        );
+        assert!(linux.to_value()["needsAdmin"].as_bool().unwrap());
+        assert!(!mac.to_value()["needsAdmin"].as_bool().unwrap());
+        // Windows keeps the MSI and winget.
+        let windows = plan_install("espeak-ng", "windows-x86_64", Path::new("h")).unwrap();
+        assert!(windows.packages.is_empty());
+        assert!(windows.other_commands[0].starts_with("winget"));
     }
 
     #[test]

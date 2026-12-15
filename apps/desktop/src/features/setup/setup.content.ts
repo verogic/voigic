@@ -6,7 +6,7 @@ import type { RuntimeChoice } from './setup-wizard.hook'
 export const SETUP_CONTENT = {
   title:        'Set up voigic',
   steps:        ['What voigic needs', 'Install', 'Device check'],
-  intro:        'voigic speaks with three parts from other projects. Each comes from its official source, onto this computer only, after you agree. Nothing needs administrator rights.',
+  intro:        'voigic speaks with three parts from other projects. Each comes from its official source, onto this computer only, after you agree. On Linux, espeak-ng comes from your package manager, which asks for the administrator password.',
   found:        'Found',
   missing:      'Missing',
   choiceLabel:  (title: string) => `What to do about ${title}`,
@@ -14,9 +14,12 @@ export const SETUP_CONTENT = {
   source:       'Source',
   folder:       'Folder',
   files:        'Files',
+  package:      'Installs with',
+  adminNote:    'Your package manager asks for the administrator password.',
   commandIntro: 'Run this command, then choose Check again.',
   orCommand:    'Or with the package manager:',
   haveIntro:    (files: string) => `Choose a folder that holds ${files}. voigic copies the files and checks their sha256.`,
+  haveSystem:   'Install it with your package manager, then choose Check again. voigic finds it there.',
   chooseFolder: 'Choose folder…',
   folderTitle:  'The folder with the files',
   noFolder:     'No folder chosen',
@@ -57,4 +60,5 @@ export const STEP_NAMES: Record<InstallStep, string> = {
   copying:     'Copying',
   verifying:   'Checking the sha256',
   extracting:  'Extracting',
+  installing:  'Installing with the package manager',
 }

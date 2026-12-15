@@ -11,6 +11,7 @@ use super::install_plan_contract::{
     InstallPlan, InstallProgress, InstallSource, InstallStep, PlannedFile,
 };
 use super::msi_client::extract_msi;
+use super::package_manager_client::install_package;
 
 /// The block size for copying and hashing.
 const BLOCK: usize = 1 << 20;
@@ -44,6 +45,21 @@ pub fn install_runtime(
     on_progress: &dyn Fn(&InstallProgress) -> bool,
 ) -> Result<PathBuf, InstallError> {
     check_consent(plan, consent)?;
+    if !plan.packages.is_empty() {
+        // The package manager shows no progress that voigic can read, so one step covers it all.
+        let step = InstallProgress {
+            step: InstallStep::Installing,
+            file: plan.packages[0].name.clone(),
+            file_number: 1,
+            file_count: 1,
+            done_bytes: 0,
+            total_bytes: 0,
+        };
+        if !on_progress(&step) {
+            return Err(InstallError::Cancelled);
+        }
+        return install_package(&plan.packages);
+    }
     let program = plan
         .program
         .split('/')
@@ -144,6 +160,12 @@ fn extract(file: &PlannedFile, fetched: &Path, into: &Path) -> Result<(), Instal
             zip::ZipArchive::new(opened)
                 .and_then(|mut zipped| zipped.extract(into))
                 .map_err(|error| InstallError::Failed(format!("cannot extract the zip: {error}")))
+        }
+        "tgz" => {
+            let opened = std::fs::File::open(fetched).map_err(failed)?;
+            tar::Archive::new(flate2::read::GzDecoder::new(opened))
+                .unpack(into)
+                .map_err(|error| InstallError::Failed(format!("cannot extract the tgz: {error}")))
         }
         "msi" => {
             extract_msi(fetched, into)?;
@@ -306,6 +328,41 @@ mod tests {
         })
         .unwrap();
         assert_eq!(again, program);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_tgz_is_extracted_like_a_zip() {
+        let (mut plan, dir) = local_plan("tgz", false);
+        let tgz_path = dir.join("offered").join("runtime.tgz");
+        let encoder = flate2::write::GzEncoder::new(
+            std::fs::File::create(&tgz_path).unwrap(),
+            flate2::Compression::fast(),
+        );
+        let mut builder = tar::Builder::new(encoder);
+        let mut header = tar::Header::new_gnu();
+        header.set_size(7);
+        header.set_mode(0o755);
+        header.set_cksum();
+        builder
+            .append_data(
+                &mut header,
+                "runtime-1.0/lib/libruntime.so.1.0",
+                &b"library"[..],
+            )
+            .unwrap();
+        builder.into_inner().unwrap().finish().unwrap();
+        let url = format!("file:///{}", tgz_path.to_string_lossy().replace('\\', "/"));
+        plan.program = "runtime-1.0/lib/libruntime.so.1.0".to_string();
+        plan.files = vec![PlannedFile {
+            url,
+            sha256: sha(&std::fs::read(&tgz_path).unwrap()),
+            size_bytes: std::fs::metadata(&tgz_path).unwrap().len(),
+            archive: "tgz".to_string(),
+        }];
+        let program =
+            install_runtime(&plan, &agreed(), &InstallSource::Download, &|_| true).unwrap();
+        assert_eq!(std::fs::read(program).unwrap(), b"library");
         let _ = std::fs::remove_dir_all(dir);
     }
 

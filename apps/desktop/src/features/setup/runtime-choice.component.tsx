@@ -48,16 +48,32 @@ export function RuntimeChoiceCard ({ status, plan, choice, folder, onChoose, onF
       <CardContent className='flex flex-col gap-3'>
         {plan !== undefined && (
           <dl className='grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm'>
-            <dt className='text-muted-foreground'>{CONTENT.files}</dt>
-            <dd>{plan.files.map((file) => `${file.name} (${megabytes(file.sizeBytes)})`).join(', ')}</dd>
+            {plan.packageCommands.length > 0
+              ? (
+                  <>
+                    <dt className='text-muted-foreground'>{CONTENT.package}</dt>
+                    <dd className='flex flex-col gap-1'>{plan.packageCommands.map((command) => <Code key={command} className='selectable w-fit'>{command}</Code>)}</dd>
+                  </>
+                )
+              : (
+                  <>
+                    <dt className='text-muted-foreground'>{CONTENT.files}</dt>
+                    <dd>{plan.files.map((file) => `${file.name} (${megabytes(file.sizeBytes)})`).join(', ')}</dd>
+                  </>
+                )}
             <dt className='text-muted-foreground'>{CONTENT.licence}</dt>
             <dd>{plan.licence}</dd>
             <dt className='text-muted-foreground'>{CONTENT.source}</dt>
             <dd className='selectable break-all'>{plan.source}</dd>
-            <dt className='text-muted-foreground'>{CONTENT.folder}</dt>
-            <dd className='selectable break-all'>{plan.folder}</dd>
+            {plan.packageCommands.length === 0 && (
+              <>
+                <dt className='text-muted-foreground'>{CONTENT.folder}</dt>
+                <dd className='selectable break-all'>{plan.folder}</dd>
+              </>
+            )}
           </dl>
         )}
+        {plan?.needsAdmin === true && <Text size='sm' tone='muted'>{CONTENT.adminNote}</Text>}
         <SegmentedControl fitted aria-label={CONTENT.choiceLabel(status.title)} value={choice} onValueChange={(value) => { onChoose(value as RuntimeChoice) }}>
           {CHOICES.map((item) => <SegmentedControlItem key={item} value={item}>{CHOICE_NAMES[item]}</SegmentedControlItem>)}
         </SegmentedControl>
@@ -73,7 +89,10 @@ export function RuntimeChoiceCard ({ status, plan, choice, folder, onChoose, onF
             ))}
           </div>
         )}
-        {choice === 'have' && (
+        {choice === 'have' && plan !== undefined && plan.packageCommands.length > 0 && (
+          <Text size='sm' tone='muted'>{CONTENT.haveSystem}</Text>
+        )}
+        {choice === 'have' && (plan === undefined || plan.packageCommands.length === 0) && (
           <div className='flex flex-col gap-2'>
             <Text size='sm' tone='muted'>{CONTENT.haveIntro(files)}</Text>
             <div className='flex items-center gap-2'>

@@ -79,7 +79,9 @@ export function SetupWizard ({ onDone }: SetupWizardProps): JSX.Element {
                   <Badge variant={STATE_BADGES[state].variant} dot>{STATE_BADGES[state].label}</Badge>
                   {state === 'installing' && progress !== undefined && (
                     <Text as='span' size='sm' tone='muted' className='ms-auto tabular-nums'>
-                      {STEP_NAMES[progress.step]} {progress.file} ({progress.fileNumber}/{progress.fileCount}) · {percent} %
+                      {progress.step === 'installing'
+                        ? `${STEP_NAMES.installing}…`
+                        : `${STEP_NAMES[progress.step]} ${progress.file} (${progress.fileNumber}/${progress.fileCount}) · ${percent} %`}
                     </Text>
                   )}
                 </div>

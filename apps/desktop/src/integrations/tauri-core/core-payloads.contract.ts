@@ -36,6 +36,8 @@ export interface InstallPlan {
   command:            string
   otherCommands:      string[]
   needsAdmin:         boolean
+  /** The package manager commands that install it, on a system with no download (espeak-ng on macOS and Linux). Empty when files install it. */
+  packageCommands:    string[]
 }
 
 /** The report of the `runtime_report` command. */
@@ -47,7 +49,7 @@ export interface RuntimeReport {
 }
 
 /** A step of an installation. */
-export type InstallStep = 'downloading' | 'copying' | 'verifying' | 'extracting'
+export type InstallStep = 'downloading' | 'copying' | 'verifying' | 'extracting' | 'installing'
 
 /** The payload of the `install-progress` event. */
 export interface InstallProgress {

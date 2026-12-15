@@ -13,12 +13,14 @@ mod install_plan_contract;
 mod install_runtime_use_case;
 mod managed_runtime_store;
 mod msi_client;
+mod package_manager_client;
 mod plan_install_use_case;
 
 pub use consent_policy::{check_consent, Consent};
 pub use install_error::InstallError;
 pub use install_plan_contract::{
     InstallPlan, InstallProgress, InstallSource, InstallStep, LicenceInfo, PlannedFile,
+    SystemPackage,
 };
 pub use install_runtime_use_case::install_runtime;
 pub use managed_runtime_store::{
