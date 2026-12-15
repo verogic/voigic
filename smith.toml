@@ -53,6 +53,12 @@ node = "node-jest"     # ESLint with @monosmith/eslint-config, and Jest
 [release]
 github_releases = true
 
+# The desktop app ships installers for Windows, macOS and Linux. The tauri plugin
+# supplies the build, the files, the platforms and the checksums; the installers
+# are named voigic-<version>-<platform>.<ext>.
+[projects.desktop.release]
+product = "voigic"
+
 # [cache]
 # dir = ".smith/cache"
 # max_size_mb = 2048

@@ -82,7 +82,7 @@ npx tauri build                        (in apps/desktop) the release program and
 
 The installer is `dist/cargo/release/bundle/nsis/voigic_<version>_x64-setup.exe`. It installs for the current user, with no administrator rights. ADR 0010 lists how the window stays a desktop app (no browser keys, no browser context menu, no navigation, a strict CSP). In a plain browser, `npm start -w apps/desktop` shows the screens with a stand-in core that plays a tone.
 
-A version tag (`v*`) on GitHub builds the installer and attaches it to a draft release (`.github/workflows/release.yml`). The founder signs and publishes it.
+smith releases the app from the conventional commits on `main`: CI builds installers for Windows x64, macOS (Apple silicon and Intel) and Linux x64 and publishes them, with checksums, as a GitHub Release (`voigic-<version>-<platform>.<ext>`). The installers are not signed yet. On macOS and Linux the first-start wizard cannot download ONNX Runtime and espeak-ng yet: install them with your package manager.
 
 ## Decisions
 

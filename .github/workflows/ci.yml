@@ -7,10 +7,27 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      assets_tag:
+        description: "Run only the assets job again for this release tag (project@version), from this branch"
+        required: false
+        default: ""
+      assets_source:
+        description: "With assets_tag: the code to build. current = the code of this branch as it is now, named with the tag's version (a fix reaches the files, but they carry newer code under an old number). tag = the tag's own commit, the exact code that was released. ask me (refuses) = the run stops and names both choices; it is preselected so that nothing is built from code you did not pick"
+        type: choice
+        required: true
+        default: "ask me (refuses)"
+        options:
+          - current
+          - tag
+          - "ask me (refuses)"
 
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,7 +35,10 @@ concurrency:
 
 jobs:
   ci:
+    if: ${{ inputs.assets_tag == '' }}
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,7 +105,62 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Release
+        id: release
         if: github.event_name == 'push' && github.ref_name == 'main'
         run: smith ci release
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attest build provenance
+        if: github.event_name == 'push' && github.ref_name == 'main' && hashFiles('dist/release/**') != ''
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/release/*/*
+
+  assets:
+    needs: ci
+    if: ${{ always() && ((needs.ci.outputs.released == 'true' && github.event_name == 'push' && github.ref_name == 'main') || (github.event_name == 'workflow_dispatch' && inputs.assets_tag != '')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            os: windows-latest
+          - platform: macos-arm64
+            os: macos-latest
+          - platform: macos-x64
+            os: macos-15-intel
+          - platform: linux-x64
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.99.1'
+          components: 'clippy, rustfmt'
+      - name: Cache the smith the launcher downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.smith/versions
+          key: smith-versions-${{ runner.os }}-${{ runner.arch }}-3.20.2
+      - name: Install smith
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm install --global --registry https://registry.npmjs.org/ monosmith@^3 && SMITH_VERSION=3.20.2 smith --version
+          smith --version
+      - name: Setup
+        run: smith ci setup --assets
+      - name: Build and upload the release files
+        run: smith ci assets --tag "$ASSETS_TAG" --source "$ASSETS_SOURCE"
+        env:
+          ASSETS_TAG: ${{ inputs.assets_tag }}
+          ASSETS_SOURCE: ${{ inputs.assets_source }}
+          SMITH_PLATFORM: ${{ matrix.platform }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

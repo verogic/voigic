@@ -1,6 +1,6 @@
 [package]
 name = "voigic-core"
-version = "0.1.0"
+version = "0.0.0"
 edition.workspace = true
 description = "The voigic core: voice recipes, the voice blend, speech, narration, export and installs."
 license = "MIT"
