@@ -3,7 +3,8 @@ import './main.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { applyTheme, VoigicApp } from './features/app-shell'
+import { VoigicApp } from './features/app-shell'
+import { applyTheme } from './shared/theme'
 import { blockBrowserDefaults } from './shared/browser-defaults'
 import { TextFieldMenu } from './shared/text-field-menu'
 
