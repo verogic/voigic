@@ -38,7 +38,7 @@ Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/de
 - Milestone 6 (release), prepared on 2026-12-15: ADR 0010 (window hardening), `.github/workflows/release.yml` (a `v*` tag builds the installer into a draft release; not run yet), the desktop crates in `docs/licences.md`. The installer was tested on this PC: silent install into a folder, the installed window opened, silent uninstall left no files, registry entry or shortcut.
 - Still the founder's: push the local commits; choose the first version number (now 0.0.0); buy a code-signing certificate and sign; publish the release; the product page on verogic.com; the claims register; the lawyer's check of the espeak-ng reading; the third-party notices file (MPL-2.0 crates included).
 - GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.
-- Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). `@verogic/react` 0.22 knows voigic, and the window uses it.
+- Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. The window uses `@verogic/react` 0.22 with `data-product="voigic"` and `ProductLogo`.
 - `libs/recipe-format` runs Jest with `--passWithNoTests`: it holds types and a schema only.
 
 ## Decisions
