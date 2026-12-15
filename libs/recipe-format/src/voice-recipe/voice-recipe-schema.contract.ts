@@ -35,7 +35,7 @@ export const VOICE_RECIPE_SCHEMA = {
         },
       },
     },
-    language:       { enum: ['en-gb', 'en-us', 'pt-br', 'es', 'fr-fr', 'it', 'hi'] },
+    language:       { enum: ['en-gb', 'en-us', 'pt-br', 'es', 'fr-fr', 'it', 'hi', 'zh'] },
     speed:          { type: 'number', minimum: 0.5, maximum: 2 },
     pitchSemitones: { const: 0 },
     transformers:   {

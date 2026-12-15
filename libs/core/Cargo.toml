@@ -21,3 +21,5 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 # The macOS and Linux ONNX Runtime archives are .tgz.
 flate2 = "1"
 tar = { version = "0.4", default-features = false }
+jieba-rs = "0.12"
+pinyin = "0.11"

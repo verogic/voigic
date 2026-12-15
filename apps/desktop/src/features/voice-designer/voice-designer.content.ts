@@ -56,6 +56,7 @@ export const LANGUAGE_NAMES: Record<VoiceLanguage, string> = {
   'fr-fr': 'French',
   'it':    'Italian',
   'hi':    'Hindi',
+  'zh':    'Mandarin Chinese',
 }
 
 /** The short names of the pronunciations, for segmented controls. */
@@ -67,6 +68,7 @@ export const LANGUAGE_SHORT_NAMES: Record<VoiceLanguage, string> = {
   'fr-fr': 'French',
   'it':    'Italian',
   'hi':    'Hindi',
+  'zh':    'Mandarin',
 }
 
 /** The names of the accents of Kokoro's voices. */

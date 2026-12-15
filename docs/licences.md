@@ -19,63 +19,97 @@ Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads
 
 ### Rust crates
 
-- 34 x MIT OR Apache-2.0
-- 6 x Apache-2.0 OR MIT
-- 6 x MIT
-- 3 x MIT/Apache-2.0
+- 52 x MIT OR Apache-2.0
+- 11 x MIT
+- 8 x Apache-2.0 OR MIT
+- 4 x MIT/Apache-2.0
+- 4 x Apache-2.0
+- 3 x Zlib
+- 2 x BSD-3-Clause
 - 1 x 0BSD OR MIT OR Apache-2.0
+- 1 x Apache-2.0/MIT
 - 1 x ISC
 - 1 x Unlicense OR MIT
 - 1 x MIT OR Zlib OR Apache-2.0
+- 1 x MIT OR Apache-2.0 OR LGPL-2.1-or-later
 - 1 x (MIT OR Apache-2.0) AND Unicode-3.0
-- 1 x Apache-2.0
+- 1 x BSD-3-Clause AND BSD-2-Clause
 
 | Package | Version | Licence |
 |---|---|---|
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
+| adler32 | 1.2.0 | Zlib |
+| allocator-api2 | 0.2.22 | MIT OR Apache-2.0 |
 | arbitrary | 1.5.0 | MIT OR Apache-2.0 |
 | autocfg | 1.5.2 | Apache-2.0 OR MIT |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 |
 | bumpalo | 3.20.4 | MIT OR Apache-2.0 |
+| bytecount | 0.6.9 | Apache-2.0/MIT |
+| cc | 1.14.0 | MIT OR Apache-2.0 |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 |
 | crc32fast | 1.5.6 | MIT OR Apache-2.0 |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 |
+| dary_heap | 0.3.9 | MIT OR Apache-2.0 |
 | derive_arbitrary | 1.5.0 | MIT OR Apache-2.0 |
 | digest | 0.10.7 | MIT OR Apache-2.0 |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT |
+| filetime | 0.2.30 | MIT/Apache-2.0 |
+| find-msvc-tools | 0.1.18 | MIT OR Apache-2.0 |
 | flate2 | 1.1.11 | MIT OR Apache-2.0 |
+| foldhash | 0.2.0 | Zlib |
 | generic-array | 0.14.7 | MIT |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 |
+| hashbrown | 0.16.1 | MIT OR Apache-2.0 |
 | hashbrown | 0.17.2 | MIT OR Apache-2.0 |
+| include-flate | 0.3.5 | Apache-2.0 |
+| include-flate-codegen | 0.3.5 | Apache-2.0 |
+| include-flate-compress | 0.3.5 | Apache-2.0 |
 | indexmap | 2.15.0 | Apache-2.0 OR MIT |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
+| jieba-macros | 0.12.1 | MIT |
+| jieba-rs | 0.12.1 | MIT |
+| jobserver | 0.1.35 | MIT OR Apache-2.0 |
 | libc | 0.2.191 | MIT OR Apache-2.0 |
+| libflate | 2.3.3 | MIT |
+| libflate_lz77 | 2.3.0 | MIT |
 | libloading | 0.9.1 | ISC |
 | log | 0.4.35 | MIT OR Apache-2.0 |
 | matrixmultiply | 0.3.11 | MIT/Apache-2.0 |
 | memchr | 2.8.4 | Unlicense OR MIT |
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
 | ndarray | 0.17.2 | MIT OR Apache-2.0 |
+| no_std_io2 | 0.9.4 | Apache-2.0 OR MIT |
 | num-complex | 0.4.6 | MIT OR Apache-2.0 |
 | num-integer | 0.1.47 | MIT OR Apache-2.0 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
 | ort | 2.0.0-rc.15 | MIT OR Apache-2.0 |
 | ort-sys | 2.0.0-rc.15 | MIT OR Apache-2.0 |
 | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT |
+| pinyin | 0.11.0 | MIT |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT |
 | portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT |
+| proc-macro-error-attr3 | 3.1.1 | MIT OR Apache-2.0 |
+| proc-macro-error3 | 3.1.1 | MIT OR Apache-2.0 |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 |
 | quote | 1.0.47 | MIT OR Apache-2.0 |
+| r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
 | rawpointer | 0.2.1 | MIT/Apache-2.0 |
+| rle-decode-fast | 1.0.3 | MIT OR Apache-2.0 |
+| rustc-hash | 2.1.4 | Apache-2.0 OR MIT |
+| rustversion | 1.0.23 | MIT OR Apache-2.0 |
 | serde | 1.0.230 | MIT OR Apache-2.0 |
 | serde_core | 1.0.230 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.230 | MIT OR Apache-2.0 |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 |
+| shlex | 2.0.1 | MIT OR Apache-2.0 |
 | simd-adler32 | 0.3.10 | MIT |
 | smallvec | 1.16.6 | MIT OR Apache-2.0 |
 | syn | 3.0.10 | MIT OR Apache-2.0 |
+| tar | 0.4.47 | MIT OR Apache-2.0 |
 | thiserror | 2.0.21 | MIT OR Apache-2.0 |
 | thiserror-impl | 2.0.21 | MIT OR Apache-2.0 |
 | tracing | 0.1.45 | MIT |
@@ -83,10 +117,18 @@ Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads
 | typenum | 1.20.1 | MIT OR Apache-2.0 |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
+| wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 |
+| wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 |
+| wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 |
+| wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | zip | 2.6.1 | MIT |
+| zlib-rs | 0.6.9 | Zlib |
 | zmij | 1.0.23 | MIT |
 | zopfli | 0.8.4 | Apache-2.0 |
+| zstd | 0.14.5 | BSD-3-Clause |
+| zstd-safe | 8.4.0 | BSD-3-Clause |
+| zstd-sys | 2.2.0+zstd.1.6.0 | BSD-3-Clause AND BSD-2-Clause |
 
 ### The desktop app
 

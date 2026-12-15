@@ -202,14 +202,18 @@ pub enum Language {
     /// Hindi.
     #[serde(rename = "hi")]
     Hindi,
+    /// Mandarin Chinese.
+    #[serde(rename = "zh")]
+    Mandarin,
 }
 
 impl Language {
-    /// The language code, which is also the espeak-ng voice name.
+    /// The language code, which is also the espeak-ng voice name for the languages that
+    /// espeak-ng phonemizes.
     ///
     /// # Returns
     ///
-    /// `en-gb`, `en-us`, `pt-br`, `es`, `fr-fr`, `it` or `hi`.
+    /// `en-gb`, `en-us`, `pt-br`, `es`, `fr-fr`, `it`, `hi` or `zh`.
     pub fn code(self) -> &'static str {
         match self {
             Language::BritishEnglish => "en-gb",
@@ -219,6 +223,7 @@ impl Language {
             Language::French => "fr-fr",
             Language::Italian => "it",
             Language::Hindi => "hi",
+            Language::Mandarin => "zh",
         }
     }
 }

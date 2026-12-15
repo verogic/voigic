@@ -1,3 +1,4 @@
+use crate::features::mandarin_phonemes::mandarin_phonemes;
 use crate::features::voice_recipe::Language;
 use crate::integrations::espeak_ng::{EspeakNg, EspeakNgError};
 
@@ -6,7 +7,8 @@ use super::punctuation_chunks_algorithm::{inline_groups, restore, split_at_marks
 use super::tokenize_phonemes_algorithm::known_phonemes;
 
 /// Turns text into Kokoro phonemes as kokoro-onnx does with phonemizer: punctuation kept, stress
-/// marks kept, only the characters Kokoro knows, and single spaces.
+/// marks kept, only the characters Kokoro knows, and single spaces. Mandarin uses misaki's rules
+/// in place of espeak-ng.
 ///
 /// # Parameters
 ///
@@ -29,7 +31,10 @@ pub fn phonemize(
     let text = text.trim().trim_matches(['\r', '\n']);
     let mut lines = Vec::new();
     for line in text.split('\n').map(|line| line.trim_end_matches('\r')) {
-        lines.push(phonemize_line(espeak, line, language.code())?);
+        lines.push(match language {
+            Language::Mandarin => mandarin_phonemes(line),
+            _ => phonemize_line(espeak, line, language.code())?,
+        });
     }
     let phonemes = known_phonemes(&lines.join("\n"));
     Ok(phonemes.split_whitespace().collect::<Vec<_>>().join(" "))
