@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The .voigic file type on Linux. Its icon is application-x-voigic-recipe in the hicolor theme. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-voigic-recipe">
+    <comment>voigic voice recipe</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="application-x-voigic-recipe"/>
+    <glob pattern="*.voigic"/>
+  </mime-type>
+</mime-info>

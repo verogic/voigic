@@ -58,13 +58,52 @@
     "license": "MIT",
     "licenseFile": "../../../LICENSE",
     "resources": {
-      "../../../docs/licences.md": "licences.md"
+      "../../../docs/licences.md": "licences.md",
+      "icons/voigic-file/voigic-file.ico": "voigic-file.ico"
     },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "installerHooks": "installers/file-icon.nsh"
+      },
+      "wix": {
+        "fragmentPaths": [
+          "installers/file-icon.wxs"
+        ],
+        "componentRefs": [
+          "VoigicFileIcon"
+        ]
+      }
+    },
+    "macOS": {
+      "files": {
+        "Resources/voigic-file.icns": "icons/voigic-file/voigic-file.icns"
+      }
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/voigic.xml": "installers/voigic-mime.xml",
+          "/usr/share/icons/hicolor/32x32/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/32x32.png",
+          "/usr/share/icons/hicolor/64x64/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/64x64.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/128x128.png",
+          "/usr/share/icons/hicolor/256x256/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/256x256.png"
+        },
+        "postInstallScript": "installers/refresh-file-types.sh",
+        "postRemoveScript": "installers/refresh-file-types.sh"
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/mime/packages/voigic.xml": "installers/voigic-mime.xml",
+          "/usr/share/icons/hicolor/32x32/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/32x32.png",
+          "/usr/share/icons/hicolor/64x64/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/64x64.png",
+          "/usr/share/icons/hicolor/128x128/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/128x128.png",
+          "/usr/share/icons/hicolor/256x256/mimetypes/application-x-voigic-recipe.png": "icons/voigic-file/256x256.png"
+        },
+        "postInstallScript": "installers/refresh-file-types.sh",
+        "postRemoveScript": "installers/refresh-file-types.sh"
       }
     }
   },

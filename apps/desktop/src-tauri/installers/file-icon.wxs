@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gives .voigic files their own icon in the MSI install. The advertised ProgId that Tauri writes
+     has no icon, so Windows would show the app icon; this value points it at voigic-file.ico,
+     which the bundle installs beside voigic.exe. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="VoigicFileIcon" Guid="4f8e2c1a-6b3d-4e7a-9c5f-2d1b8a7e6f30" Win64="yes">
+        <RegistryValue Root="HKMU" Key="Software\Classes\voigic.voigic\DefaultIcon" Type="string" Value="[INSTALLDIR]voigic-file.ico" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>
