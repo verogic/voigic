@@ -71,6 +71,18 @@ This writes `intro.wav`, `intro.vtt`, `intro.srt`, `intro.txt` and `intro.timing
 
 The output of `speak` is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema.
 
+## Desktop app
+
+```
+npm install
+npm run tauri dev -w apps/desktop      the window, with reload and devtools
+npx tauri build                        (in apps/desktop) the release program and the NSIS installer
+```
+
+The installer is `dist/cargo/release/bundle/nsis/voigic_<version>_x64-setup.exe`. It installs for the current user, with no administrator rights. ADR 0010 lists how the window stays a desktop app (no browser keys, no browser context menu, no navigation, a strict CSP). In a plain browser, `npm start -w apps/desktop` shows the screens with a stand-in core that plays a tone.
+
+A version tag (`v*`) on GitHub builds the installer and attaches it to a draft release (`.github/workflows/release.yml`). The founder signs and publishes it.
+
 ## Decisions
 
 The decisions are in [docs/adr](docs/adr). The installs on first use are in [docs/installing.md](docs/installing.md), and the licences of what voigic uses are in [docs/licences.md](docs/licences.md).
