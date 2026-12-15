@@ -74,7 +74,6 @@ export function VoiceMixer ({ voices, blend, onWeight }: VoiceMixerProps): JSX.E
                         </Text>
                       </div>
                       <Slider
-                        className='h-8 cursor-pointer'
                         aria-label={CONTENT.weightLabel(voice.name)}
                         min={0}
                         max={100}
