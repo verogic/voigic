@@ -32,6 +32,10 @@ impl EspeakNg {
     /// Finds espeak-ng: the given program, then [`ESPEAK_NG_ENV`], then the PATH, then the
     /// usual install folder on Windows.
     ///
+    /// When the program's folder holds `espeak-ng-data`, that folder becomes the data path.
+    /// An espeak-ng that was extracted but not installed (no registry entry) needs it, or it
+    /// stops with an access violation.
+    ///
     /// # Parameters
     ///
     /// - `explicit`: a program that the user named, if any.
@@ -66,8 +70,19 @@ impl EspeakNg {
             .chain(on_path)
             .chain(installed)
             .find(|candidate| candidate.is_file())
-            .map(|program| Self::new(program, None))
+            .map(|program| {
+                let data = Self::data_beside(&program);
+                Self::new(program, data)
+            })
             .ok_or(EspeakNgError::NotFound)
+    }
+
+    /// The folder beside a program that holds `espeak-ng-data`, if there is one.
+    fn data_beside(program: &Path) -> Option<PathBuf> {
+        program
+            .parent()
+            .filter(|folder| folder.join("espeak-ng-data").is_dir())
+            .map(Path::to_path_buf)
     }
 
     /// The program file.
