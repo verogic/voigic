@@ -65,6 +65,84 @@ pub struct VoiceTransformers {
     /// The compression, from 0 (none) to 100 (loud and quiet syllables almost equal).
     #[serde(default)]
     pub compression: f64,
+    /// A melody that the pitch follows, applied with the pitch shift.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub melody: Option<Melody>,
+}
+
+/// A melody that the pitch of the voice follows: notes from a seed, or the pitch line of
+/// another voice that speaks the same text. The notes are relative to the voice's own middle
+/// pitch, so the voice keeps its register.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Melody {
+    /// Where the melody comes from.
+    pub source: MelodySource,
+    /// How far the pitch moves to the melody, from 0 (not at all) to 100 (exactly on it).
+    pub amount: f64,
+    /// The time that the pitch takes to slide to a new note, from 0 to 200 ms.
+    pub glide_ms: f64,
+    /// Notes only: the seed of the note sequence. The same seed gives the same notes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u32>,
+    /// Notes only: the scale of the notes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<MusicalScale>,
+    /// Notes only: the span of the notes in semitones, from 1 to 24, centred on the voice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range_semitones: Option<f64>,
+    /// Notes only: how many notes come each second, from 0.5 to 12.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes_per_second: Option<f64>,
+    /// Voice only: the Kokoro voice whose pitch line the melody takes, such as `am_michael`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voice: Option<String>,
+    /// Voice only: how much of that pitch line's movement the melody keeps, from 0 to 300 %.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub depth: Option<f64>,
+}
+
+/// Where a melody comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MelodySource {
+    /// Notes chosen from a scale with a seed.
+    Notes,
+    /// The pitch line of another voice that speaks the same text.
+    Voice,
+}
+
+/// The scales that melody notes come from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MusicalScale {
+    /// All twelve semitones.
+    Chromatic,
+    /// The major scale.
+    Major,
+    /// The natural minor scale.
+    Minor,
+    /// The major pentatonic scale.
+    Pentatonic,
+    /// The blues scale.
+    Blues,
+}
+
+impl MusicalScale {
+    /// The steps of the scale in semitones above its root, within one octave.
+    ///
+    /// # Returns
+    ///
+    /// The steps, from 0.
+    pub fn steps(self) -> &'static [i32] {
+        match self {
+            MusicalScale::Chromatic => &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+            MusicalScale::Major => &[0, 2, 4, 5, 7, 9, 11],
+            MusicalScale::Minor => &[0, 2, 3, 5, 7, 8, 10],
+            MusicalScale::Pentatonic => &[0, 2, 4, 7, 9],
+            MusicalScale::Blues => &[0, 3, 5, 6, 7, 10],
+        }
+    }
 }
 
 impl VoiceTransformers {

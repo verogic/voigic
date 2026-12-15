@@ -8,6 +8,8 @@ describe('compactTransformers', () => {
     expect(compactTransformers(NEUTRAL_TRANSFORMERS)).toBeUndefined()
     expect(compactTransformers({ ...NEUTRAL_TRANSFORMERS, pitchSemitones: -3, compression: 40 })).toEqual({ pitchSemitones: -3, compression: 40 })
     expect(compactTransformers({ equaliserDb: [0, 2, 0, 0, 0] })).toEqual({ equaliserDb: [0, 2, 0, 0, 0] })
+    const melody = { source: 'voice', amount: 100, glideMs: 0, voice: 'am_michael', depth: 0 } as const
+    expect(compactTransformers({ ...NEUTRAL_TRANSFORMERS, melody })).toEqual({ melody })
   })
 })
 

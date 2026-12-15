@@ -1,5 +1,8 @@
 use std::f64::consts::PI;
 
+use crate::features::voice_recipe::Melody;
+
+use super::melody_contour_algorithm::{median_period, melody_offsets};
 use super::pitch_track_algorithm::{track_pitch, PitchTrack};
 use super::resample_algorithm::resample;
 
@@ -24,6 +27,8 @@ struct Mark {
 /// - `rate`: the sample rate in hertz.
 /// - `pitch_semitones`: the pitch shift.
 /// - `formant_semitones`: the formant shift.
+/// - `melody`: a melody that the pitch follows, or none.
+/// - `mask`: the other voice's samples, for a voice melody.
 ///
 /// # Returns
 ///
@@ -33,8 +38,10 @@ pub(super) fn shift_pitch(
     rate: f64,
     pitch_semitones: f64,
     formant_semitones: f64,
+    melody: Option<&Melody>,
+    mask: Option<&[f32]>,
 ) -> Vec<f32> {
-    if pitch_semitones == 0.0 && formant_semitones == 0.0 {
+    if pitch_semitones == 0.0 && formant_semitones == 0.0 && melody.is_none() {
         return samples.to_vec();
     }
     let pitch = 2_f64.powf(pitch_semitones / 12.0);
@@ -45,7 +52,33 @@ pub(super) fn shift_pitch(
         resample(samples, formant)
     };
     let track = track_pitch(&source, rate);
-    let mut out = psola(&source, &track, |_| pitch / formant, formant);
+    let follow = melody.and_then(|melody| {
+        let mask_track = mask.map(|mask| track_pitch(mask, rate));
+        let frame_seconds = track.hop as f64 * formant / rate;
+        let offsets = melody_offsets(
+            melody,
+            track.periods.len(),
+            frame_seconds,
+            mask_track.as_ref(),
+        )?;
+        Some((offsets, median_period(&track)?, melody.amount / 100.0))
+    });
+    let mut out = psola(
+        &source,
+        &track,
+        |position| {
+            let Some((offsets, middle, amount)) = &follow else {
+                return pitch / formant;
+            };
+            let Some(period) = track.period_at(position as usize) else {
+                return pitch / formant;
+            };
+            let frame = (position as usize / track.hop).min(offsets.len() - 1);
+            let target = middle / 2_f64.powf(offsets[frame] / 12.0);
+            pitch / formant * (period as f64 / target).powf(*amount)
+        },
+        formant,
+    );
     out.resize(samples.len(), 0.0);
     out
 }
@@ -165,7 +198,7 @@ mod tests {
     fn an_octave_up_halves_the_period_and_keeps_the_length() {
         let rate = 24_000.0;
         let source = tone(150.0, rate, 12_000);
-        let out = shift_pitch(&source, rate, 12.0, 0.0);
+        let out = shift_pitch(&source, rate, 12.0, 0.0, None, None);
         assert_eq!(out.len(), source.len());
         assert_eq!(period_in_the_middle(&source, rate), Some(160));
         let period = period_in_the_middle(&out, rate).expect("voiced");
@@ -176,7 +209,7 @@ mod tests {
     fn a_formant_shift_keeps_the_pitch() {
         let rate = 24_000.0;
         let source = tone(150.0, rate, 12_000);
-        let out = shift_pitch(&source, rate, 0.0, 4.0);
+        let out = shift_pitch(&source, rate, 0.0, 4.0, None, None);
         assert_eq!(out.len(), source.len());
         let period = period_in_the_middle(&out, rate).expect("voiced");
         assert!((157..=163).contains(&period), "period {period}");

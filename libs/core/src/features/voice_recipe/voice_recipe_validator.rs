@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use super::voice_recipe_contract::{
-    VoiceRecipe, VoiceTransformers, KOKORO_ENGINE_ID, KOKORO_ENGINE_VERSION, VOICE_RECIPE_FORMAT,
-    VOICE_RECIPE_FORMAT_V2,
+    Melody, MelodySource, VoiceRecipe, VoiceTransformers, KOKORO_ENGINE_ID, KOKORO_ENGINE_VERSION,
+    VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2,
 };
 use super::voice_recipe_error::VoiceRecipeError;
 
@@ -96,6 +96,9 @@ fn validate_transformers(t: &VoiceTransformers) -> Result<(), VoiceRecipeError> 
     for gain in t.equaliser_db {
         checks.push(("transformers.equaliserDb", gain, -12.0, 12.0));
     }
+    if let Some(melody) = &t.melody {
+        checks.extend(melody_checks(melody)?);
+    }
     for (name, value, min, max) in checks {
         if !value.is_finite() || !(min..=max).contains(&value) {
             return Err(VoiceRecipeError::Invalid(format!(
@@ -104,6 +107,39 @@ fn validate_transformers(t: &VoiceTransformers) -> Result<(), VoiceRecipeError> 
         }
     }
     Ok(())
+}
+
+/// The range checks of a melody, after the fields that its source needs.
+fn melody_checks(melody: &Melody) -> Result<Vec<(&'static str, f64, f64, f64)>, VoiceRecipeError> {
+    let need =
+        |name: &str| VoiceRecipeError::Invalid(format!("transformers.melody.{name} is missing"));
+    let mut checks = vec![
+        ("transformers.melody.amount", melody.amount, 0.0, 100.0),
+        ("transformers.melody.glideMs", melody.glide_ms, 0.0, 200.0),
+    ];
+    match melody.source {
+        MelodySource::Notes => {
+            melody.seed.ok_or_else(|| need("seed"))?;
+            melody.scale.ok_or_else(|| need("scale"))?;
+            let range = melody
+                .range_semitones
+                .ok_or_else(|| need("rangeSemitones"))?;
+            let rate = melody
+                .notes_per_second
+                .ok_or_else(|| need("notesPerSecond"))?;
+            checks.push(("transformers.melody.rangeSemitones", range, 1.0, 24.0));
+            checks.push(("transformers.melody.notesPerSecond", rate, 0.5, 12.0));
+        }
+        MelodySource::Voice => {
+            let voice = melody.voice.as_deref().ok_or_else(|| need("voice"))?;
+            if voice.trim().is_empty() {
+                return Err(need("voice"));
+            }
+            let depth = melody.depth.ok_or_else(|| need("depth"))?;
+            checks.push(("transformers.melody.depth", depth, 0.0, 300.0));
+        }
+    }
+    Ok(checks)
 }
 
 #[cfg(test)]
@@ -162,6 +198,30 @@ mod tests {
                 parse_voice_recipe(&v2.replace(from, to)).is_err(),
                 "{from} -> {to}"
             );
+        }
+    }
+
+    #[test]
+    fn accepts_a_melody_with_the_fields_of_its_source() {
+        let with = |melody: &str| {
+            GOOD.replace("voigic.voice/1", "voigic.voice/2").replace(
+                "\"pitchSemitones\": 0",
+                &format!("\"transformers\": {{ \"melody\": {melody} }}"),
+            )
+        };
+        let notes = r#"{ "source": "notes", "amount": 100, "glideMs": 30, "seed": 7, "scale": "pentatonic", "rangeSemitones": 12, "notesPerSecond": 4 }"#;
+        let voice = r#"{ "source": "voice", "amount": 80, "glideMs": 0, "voice": "am_michael", "depth": 150 }"#;
+        assert!(parse_voice_recipe(&with(notes)).is_ok());
+        assert!(parse_voice_recipe(&with(voice)).is_ok());
+        for broken in [
+            notes.replace("\"seed\": 7, ", ""),
+            notes.replace("\"pentatonic\"", "\"dorian\""),
+            notes.replace("\"notesPerSecond\": 4", "\"notesPerSecond\": 20"),
+            voice.replace("\"am_michael\"", "\" \""),
+            voice.replace("\"depth\": 150", "\"depth\": 400"),
+            voice.replace("\"amount\": 80", "\"amount\": 120"),
+        ] {
+            assert!(parse_voice_recipe(&with(&broken)).is_err(), "{broken}");
         }
     }
 }

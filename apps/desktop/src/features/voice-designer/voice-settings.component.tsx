@@ -8,7 +8,7 @@ import { CompareSlots } from './compare-slots.component'
 import { TransformersPanel } from './transformers'
 import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
 import { describeVoice } from './voice-catalogue.algorithm'
-import { LANGUAGE_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
+import { ACCENT_NAMES, GENDER_NAMES, LANGUAGE_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
 import type { VoiceDesigner } from './voice-designer.hook'
 
 /** Props of {@link VoiceSettings}. */
@@ -30,6 +30,12 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
   const { voice, recipe } = designer
   const entries = blendEntries(voice.blend)
   const shares = useMemo(() => blendShares(voice.blend), [voice.blend])
+  const voiceOptions = useMemo(() => (engine?.voices ?? []).map((id) => {
+    const info = describeVoice(id)
+    const about = [info.accent === null ? null : ACCENT_NAMES[info.accent], info.gender === null ? null : GENDER_NAMES[info.gender]].filter((part) => part !== null).join(', ')
+
+    return { value: id, label: info.name, description: about === '' ? id : `${about} · ${id}` }
+  }), [engine?.voices])
   const subtitle = CONTENT.subtitle(entries.length, LANGUAGE_NAMES[voice.language], CONTENT.speedValue(voice.speed))
 
   const voiceTab = (
@@ -121,7 +127,7 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
         {
           value:   'transformers',
           label:   CONTENT.tabTransformers,
-          content: <TransformersPanel value={voice.transformers} onChange={designer.setTransformers} />,
+          content: <TransformersPanel value={voice.transformers} voiceOptions={voiceOptions} onChange={designer.setTransformers} />,
         },
         {
           value:   'compare',

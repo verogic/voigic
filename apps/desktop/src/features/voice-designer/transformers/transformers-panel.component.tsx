@@ -1,44 +1,21 @@
 import { compactTransformers, EQUALISER_BANDS_HZ, fullTransformers, type FullTransformers, type VoiceTransformers } from '@voigic/recipe-format'
-import { Button, Field, Slider, Text } from '@verogic/react'
+import { Button, Text, type ComboboxOption } from '@verogic/react'
 import { RotateCcw } from 'lucide-react'
 import type { JSX, ReactNode } from 'react'
 
+import { MelodyControls } from './melody-controls.component'
+import { SliderField } from './slider-field.component'
 import { TRANSFORMER_RANGES, withBandGain } from './transformers.algorithm'
 import { TRANSFORMERS_CONTENT as CONTENT } from './transformers.content'
 
 /** Props of {@link TransformersPanel}. */
 export interface TransformersPanelProps {
   /** The transformers of the voice, or none. */
-  value:    VoiceTransformers | undefined
+  value:        VoiceTransformers | undefined
   /** Called with the new transformers, or `undefined` when no value changes the voice. */
-  onChange: (next: VoiceTransformers | undefined) => void
-}
-
-interface SliderFieldProps {
-  label:  string
-  hint?:  string
-  range:  { min: number, max: number }
-  step:   number
-  value:  number
-  format: (value: number) => string
-  onSet:  (value: number) => void
-}
-
-function SliderField ({ label, hint, range, step, value, format, onSet }: SliderFieldProps): JSX.Element {
-  return (
-    <Field label={label} hint={hint}>
-      <Slider
-        aria-label={label}
-        min={range.min}
-        max={range.max}
-        step={step}
-        showValue
-        formatValue={format}
-        value={[value]}
-        onValueChange={([next]) => { onSet(next) }}
-      />
-    </Field>
-  )
+  onChange:     (next: VoiceTransformers | undefined) => void
+  /** The voices that a voice melody can follow. */
+  voiceOptions: ComboboxOption[]
 }
 
 function Group ({ title, children }: { title: string, children: ReactNode }): JSX.Element {
@@ -51,13 +28,13 @@ function Group ({ title, children }: { title: string, children: ReactNode }): JS
 }
 
 /**
- * The Transformers tab of the designer: pitch and formants, the equaliser, the envelope and the
- * compressor.
+ * The Transformers tab of the designer: pitch and formants, the melody, the equaliser, the envelope
+ * and the compressor.
  *
- * @param props - The transformers and the change handler.
+ * @param props - The transformers, the change handler and the voices a melody can follow.
  * @returns The panel.
  */
-export function TransformersPanel ({ value, onChange }: TransformersPanelProps): JSX.Element {
+export function TransformersPanel ({ value, onChange, voiceOptions }: TransformersPanelProps): JSX.Element {
   const full = fullTransformers(value)
   const set = <K extends keyof FullTransformers>(key: K, next: FullTransformers[K]): void => {
     onChange(compactTransformers({ ...full, [key]: next }))
@@ -69,6 +46,9 @@ export function TransformersPanel ({ value, onChange }: TransformersPanelProps):
       <Group title={CONTENT.pitchGroup}>
         <SliderField label={CONTENT.pitchLabel} range={TRANSFORMER_RANGES.pitchSemitones} step={0.5} value={full.pitchSemitones} format={CONTENT.semitones} onSet={(next) => { set('pitchSemitones', next) }} />
         <SliderField label={CONTENT.formantLabel} hint={CONTENT.formantHint} range={TRANSFORMER_RANGES.formantSemitones} step={0.5} value={full.formantSemitones} format={CONTENT.semitones} onSet={(next) => { set('formantSemitones', next) }} />
+      </Group>
+      <Group title={CONTENT.melodyGroup}>
+        <MelodyControls value={full.melody} voiceOptions={voiceOptions} onChange={(melody) => { set('melody', melody) }} />
       </Group>
       <Group title={CONTENT.equaliserGroup}>
         {EQUALISER_BANDS_HZ.map((hz, band) => (

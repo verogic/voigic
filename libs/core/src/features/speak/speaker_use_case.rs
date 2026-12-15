@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::features::voice_blend::{blend_recipe, VoicePack, VoiceTable};
-use crate::features::voice_recipe::{Language, VoiceRecipe};
+use crate::features::voice_recipe::{BlendEntry, Language, Melody, MelodySource, VoiceRecipe};
 use crate::features::voice_transform::transform_voice;
 use crate::integrations::espeak_ng::EspeakNg;
 use crate::integrations::onnx_runtime::KokoroModel;
@@ -122,7 +122,7 @@ impl Speaker {
     }
 
     /// Speaks phonemes with a recipe: its blend, its speed, the silence trim and its voice
-    /// transformers. Narration uses
+    /// transformers. A voice melody speaks the phonemes a second time with its voice. Narration uses
     /// it to mix espeak-ng's phonemes with the IPA of a pronunciation list.
     ///
     /// # Parameters
@@ -152,7 +152,32 @@ impl Speaker {
         let voice = blend_recipe(&self.voices, recipe)?;
         let mut speech = self.speak_phonemes(phonemes, &voice, recipe.speed as f32, true)?;
         if let Some(transformers) = &recipe.transformers {
-            speech.samples = transform_voice(&speech.samples, speech.sample_rate, transformers);
+            let mask = match &transformers.melody {
+                Some(Melody {
+                    source: MelodySource::Voice,
+                    voice: Some(mask_voice),
+                    ..
+                }) => {
+                    // The other voice speaks the same phonemes, and lends its pitch line.
+                    let mask_recipe = VoiceRecipe {
+                        blend: vec![BlendEntry {
+                            voice: mask_voice.clone(),
+                            weight: 1.0,
+                        }],
+                        transformers: None,
+                        ..recipe.clone()
+                    };
+                    let mask_table = blend_recipe(&self.voices, &mask_recipe)?;
+                    Some(self.speak_phonemes(phonemes, &mask_table, recipe.speed as f32, true)?)
+                }
+                _ => None,
+            };
+            speech.samples = transform_voice(
+                &speech.samples,
+                speech.sample_rate,
+                transformers,
+                mask.as_ref().map(|mask| mask.samples.as_slice()),
+            );
         }
         Ok(speech)
     }

@@ -46,6 +46,37 @@ export interface VoiceTransformers {
   sustain?:          number
   /** The compression, from 0 (none) to 100. */
   compression?:      number
+  /** A melody that the pitch follows, applied with the pitch shift. */
+  melody?:           Melody
+}
+
+/** The scales that melody notes come from. */
+export type MusicalScale = 'chromatic' | 'major' | 'minor' | 'pentatonic' | 'blues'
+
+/**
+ * A melody that the pitch of the voice follows: notes from a seed (`notes`), or the pitch line of
+ * another voice that speaks the same text (`voice`). The notes are relative to the voice's own
+ * middle pitch, so the voice keeps its register.
+ */
+export interface Melody {
+  /** Where the melody comes from. */
+  source:          'notes' | 'voice'
+  /** How far the pitch moves to the melody, from 0 (not at all) to 100 (exactly on it). */
+  amount:          number
+  /** The time that the pitch takes to slide to a new note, from 0 to 200 ms. */
+  glideMs:         number
+  /** Notes only: the seed of the note sequence, a whole number from 0 to 4294967295. */
+  seed?:           number
+  /** Notes only: the scale of the notes. */
+  scale?:          MusicalScale
+  /** Notes only: the span of the notes in semitones, from 1 to 24, centred on the voice. */
+  rangeSemitones?: number
+  /** Notes only: how many notes come each second, from 0.5 to 12. */
+  notesPerSecond?: number
+  /** Voice only: the Kokoro voice whose pitch line the melody takes, such as `am_michael`. */
+  voice?:          string
+  /** Voice only: how much of that pitch line's movement the melody keeps, from 0 to 300 %. */
+  depth?:          number
 }
 
 /**

@@ -8,7 +8,7 @@ use super::pitch_shift_algorithm::shift_pitch;
 /// The highest peak that the transformers leave, so that a boost never clips.
 const PEAK_LIMIT: f32 = 0.99;
 
-/// Applies the voice transformers to speech, in the order pitch and formants, equaliser,
+/// Applies the voice transformers to speech, in the order pitch, formants and melody, equaliser,
 /// envelope, compressor. The length stays the same, within one sample.
 ///
 /// # Parameters
@@ -16,6 +16,8 @@ const PEAK_LIMIT: f32 = 0.99;
 /// - `samples`: mono samples, from -1 to 1.
 /// - `sample_rate`: the sample rate in hertz.
 /// - `transformers`: valid transformers.
+/// - `mask`: for a voice melody, the other voice speaking the same text at the same rate.
+///   Without it a voice melody is left out.
 ///
 /// # Returns
 ///
@@ -24,6 +26,7 @@ pub fn transform_voice(
     samples: &[f32],
     sample_rate: u32,
     transformers: &VoiceTransformers,
+    mask: Option<&[f32]>,
 ) -> Vec<f32> {
     if transformers.is_neutral() || samples.is_empty() {
         return samples.to_vec();
@@ -34,6 +37,8 @@ pub fn transform_voice(
         rate,
         transformers.pitch_semitones,
         transformers.formant_semitones,
+        transformers.melody.as_ref(),
+        mask,
     );
     equalise(&mut out, rate, &transformers.equaliser_db);
     shape_envelope(&mut out, rate, transformers.attack, transformers.sustain);
@@ -67,7 +72,7 @@ mod tests {
     fn neutral_transformers_change_nothing() {
         let speech = voice_like(24_000.0, 0.2);
         assert_eq!(
-            transform_voice(&speech, 24_000, &VoiceTransformers::default()),
+            transform_voice(&speech, 24_000, &VoiceTransformers::default(), None),
             speech
         );
     }
@@ -82,10 +87,11 @@ mod tests {
             attack: 80.0,
             sustain: 60.0,
             compression: 70.0,
+            melody: None,
         };
-        let out = transform_voice(&speech, 24_000, &transformers);
+        let out = transform_voice(&speech, 24_000, &transformers, None);
         assert!(out.len().abs_diff(speech.len()) <= 1);
         assert!(out.iter().all(|s| s.abs() <= PEAK_LIMIT));
-        assert_eq!(out, transform_voice(&speech, 24_000, &transformers));
+        assert_eq!(out, transform_voice(&speech, 24_000, &transformers, None));
     }
 }

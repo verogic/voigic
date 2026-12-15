@@ -1,7 +1,7 @@
-import type { VoiceTransformers } from './voice-recipe.contract.ts'
+import type { Melody, VoiceTransformers } from './voice-recipe.contract.ts'
 
-/** Voice transformers with every value present. */
-export type FullTransformers = Required<VoiceTransformers>
+/** Voice transformers with every value present, and the melody when there is one. */
+export type FullTransformers = Required<Omit<VoiceTransformers, 'melody'>> & { melody?: Melody }
 
 /** The transformers that leave the voice as it is. */
 export const NEUTRAL_TRANSFORMERS: FullTransformers = {
@@ -38,6 +38,7 @@ export function compactTransformers (transformers: VoiceTransformers | undefined
   if (full.attack !== 0) compact.attack = full.attack
   if (full.sustain !== 0) compact.sustain = full.sustain
   if (full.compression !== 0) compact.compression = full.compression
+  if (full.melody !== undefined) compact.melody = full.melody
 
   return Object.keys(compact).length === 0 ? undefined : compact
 }
