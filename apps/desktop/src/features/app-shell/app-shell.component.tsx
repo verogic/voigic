@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Spinner, StatusBar, Tabs, TabsList, TabsTrigger, Toaster } from '@verogic/react'
+import { Alert, Badge, Button, Spinner, StatusBar, Tabs, TabsContent, TabsList, TabsTrigger, Toaster } from '@verogic/react'
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 
@@ -125,37 +125,37 @@ export function VoigicApp (): JSX.Element {
 
   return (
     <div className='flex h-screen flex-col bg-background text-foreground'>
-      {(view === 'designer' || view === 'narration') && (
-        <Tabs value={view} onValueChange={(value) => { setView(value as 'designer' | 'narration') }} className='border-b border-border px-3 pt-2'>
-          <TabsList variant='outline' aria-label={CONTENT.viewLabel}>
-            <TabsTrigger value='designer'>{CONTENT.designerTitle}</TabsTrigger>
-            <TabsTrigger value='narration'>{CONTENT.narrationTitle}</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      )}
-      <main className='min-h-0 flex-1'>
+      <main className='flex min-h-0 flex-1 flex-col'>
         {view === 'loading' && (
           <div className='flex h-full items-center justify-center gap-3'>
             <Spinner label={CONTENT.loading} />
           </div>
         )}
         {view === 'setup' && <SetupWizard onDone={leaveSetup} />}
-        {view === 'designer' && (
-          <div className='flex h-full flex-col'>
-            {engine.kind === 'missing' && (
-              <Alert tone='warning' title={CONTENT.missingTitle} className='m-3'>
-                <div className='flex items-center gap-3'>
-                  <span>{CONTENT.missingText(engine.parts.join(', '))}</span>
-                  <Button size='sm' variant='outline' onClick={() => { setView('setup') }}>{CONTENT.checkComputer}</Button>
-                </div>
-              </Alert>
-            )}
-            <div className='min-h-0 flex-1'>
-              <VoiceDesigner designer={designer} engine={info} />
-            </div>
-          </div>
+        {(view === 'designer' || view === 'narration') && (
+          <Tabs value={view} onValueChange={(value) => { setView(value as 'designer' | 'narration') }} className='min-h-0 flex-1'>
+            <TabsList variant='outline' aria-label={CONTENT.viewLabel} className='px-3 pt-2'>
+              <TabsTrigger value='designer'>{CONTENT.designerTitle}</TabsTrigger>
+              <TabsTrigger value='narration'>{CONTENT.narrationTitle}</TabsTrigger>
+            </TabsList>
+            <TabsContent value='designer' className='min-h-0 border-t border-border' bodyClassName='flex h-full flex-col'>
+              {engine.kind === 'missing' && (
+                <Alert tone='warning' title={CONTENT.missingTitle} className='m-3'>
+                  <div className='flex items-center gap-3'>
+                    <span>{CONTENT.missingText(engine.parts.join(', '))}</span>
+                    <Button size='sm' variant='outline' onClick={() => { setView('setup') }}>{CONTENT.checkComputer}</Button>
+                  </div>
+                </Alert>
+              )}
+              <div className='min-h-0 flex-1'>
+                <VoiceDesigner designer={designer} engine={info} />
+              </div>
+            </TabsContent>
+            <TabsContent value='narration' className='min-h-0 border-t border-border' bodyClassName='h-full'>
+              <NarrationView narration={narration} engine={info} voiceName={designer.recipe === null ? null : designer.voice.name} />
+            </TabsContent>
+          </Tabs>
         )}
-        {view === 'narration' && <NarrationView narration={narration} engine={info} voiceName={designer.recipe === null ? null : designer.voice.name} />}
       </main>
       <StatusBar
         start={<EngineBadge engine={engine} />}
