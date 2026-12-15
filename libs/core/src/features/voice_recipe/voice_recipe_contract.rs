@@ -205,6 +205,9 @@ pub enum Language {
     /// Mandarin Chinese.
     #[serde(rename = "zh")]
     Mandarin,
+    /// Japanese.
+    #[serde(rename = "ja")]
+    Japanese,
 }
 
 impl Language {
@@ -213,7 +216,7 @@ impl Language {
     ///
     /// # Returns
     ///
-    /// `en-gb`, `en-us`, `pt-br`, `es`, `fr-fr`, `it`, `hi` or `zh`.
+    /// `en-gb`, `en-us`, `pt-br`, `es`, `fr-fr`, `it`, `hi`, `zh` or `ja`.
     pub fn code(self) -> &'static str {
         match self {
             Language::BritishEnglish => "en-gb",
@@ -224,6 +227,7 @@ impl Language {
             Language::Italian => "it",
             Language::Hindi => "hi",
             Language::Mandarin => "zh",
+            Language::Japanese => "ja",
         }
     }
 }

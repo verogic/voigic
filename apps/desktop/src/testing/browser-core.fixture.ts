@@ -153,6 +153,11 @@ export const browserCore: BrowserCore = {
       }
       case 'cancel_install': { return null
       }
+      case 'optional_runtime': {
+        const runtime = String(args?.runtime)
+
+        return { installed: installed.has(runtime), plan: plan(runtime, 'Japanese dictionary (UniDic 2.1.2, Lindera build)', '7.4.2', 'BSD-3-Clause', [['lindera-unidic-7.4.2.zip', 46_359_995]]) }
+      }
       case 'check_device': {
         await wait(400)
 

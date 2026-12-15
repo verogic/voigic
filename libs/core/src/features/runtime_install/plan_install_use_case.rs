@@ -157,7 +157,7 @@ mod tests {
     fn every_runtime_has_a_pinned_download_on_windows() {
         assert_eq!(
             installable_runtimes(),
-            ["espeak-ng", "kokoro", "onnxruntime"]
+            ["espeak-ng", "japanese-dictionary", "kokoro", "onnxruntime"]
         );
         for runtime in installable_runtimes() {
             for platform in ["windows-x86_64", "windows-aarch64"] {

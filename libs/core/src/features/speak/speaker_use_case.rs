@@ -116,7 +116,7 @@ impl Speaker {
     ///
     /// # Errors
     ///
-    /// Returns [`SpeakError::Phonemes`] when espeak-ng fails.
+    /// Returns [`SpeakError::Phonemes`] when espeak-ng fails or the Japanese dictionary is missing.
     pub fn phonemize(&self, text: &str, language: Language) -> Result<String, SpeakError> {
         phonemize(&self.espeak, text, language).map_err(|e| SpeakError::Phonemes(e.to_string()))
     }

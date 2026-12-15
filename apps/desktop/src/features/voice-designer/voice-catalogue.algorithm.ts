@@ -18,7 +18,7 @@ export interface VoiceInfo {
 }
 
 /** The pronunciation for each accent that voigic speaks. */
-const LANGUAGE_OF: Partial<Record<VoiceAccent, VoiceLanguage>> = { a: 'en-us', b: 'en-gb', p: 'pt-br', e: 'es', f: 'fr-fr', i: 'it', h: 'hi', z: 'zh' }
+const LANGUAGE_OF: Partial<Record<VoiceAccent, VoiceLanguage>> = { a: 'en-us', b: 'en-gb', p: 'pt-br', e: 'es', f: 'fr-fr', i: 'it', h: 'hi', z: 'zh', j: 'ja' }
 
 /** The order of the accents in lists: the languages that voigic speaks first. */
 const ACCENT_ORDER: readonly string[] = ['b', 'a', 'p', 'e', 'f', 'i', 'h', 'z', 'j']

@@ -5,6 +5,7 @@ import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
 import { CompareSlots } from './compare-slots.component'
+import { JapaneseDictionaryNotice } from './japanese-dictionary'
 import { TransformersPanel } from './transformers'
 import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
 import { describeVoice } from './voice-catalogue.algorithm'
@@ -47,6 +48,7 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
           onValueChange={(option) => { if (option !== null) designer.setLanguage(option.value as VoiceLanguage) }}
         />
       </Field>
+      <JapaneseDictionaryNotice needed={voice.language === 'ja'} />
       <Field label={CONTENT.speedLabel}>
         <Slider
           aria-label={CONTENT.speedLabel}

@@ -7,7 +7,7 @@ describe('describeVoice', () => {
     expect(describeVoice('bf_emma')).toEqual({ id: 'bf_emma', name: 'Emma', accent: 'b', language: 'en-gb', gender: 'female' })
     expect(describeVoice('am_michael').language).toBe('en-us')
     expect(describeVoice('pm_alex').language).toBe('pt-br')
-    expect(describeVoice('jf_alpha')).toMatchObject({ accent: 'j', language: null, gender: 'female' })
+    expect(describeVoice('jf_alpha')).toMatchObject({ accent: 'j', language: 'ja', gender: 'female' })
   })
 
   it('keeps a name it does not know as it is', () => {

@@ -2,6 +2,7 @@
 
 pub mod doctor;
 pub mod export;
+pub mod japanese_phonemes;
 pub mod mandarin_phonemes;
 pub mod narration;
 pub mod runtime_install;

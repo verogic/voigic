@@ -16,7 +16,7 @@ mod tokenize_phonemes_algorithm;
 mod trim_silence_algorithm;
 
 pub use model_checksum_use_case::file_sha256;
-pub use phonemize_use_case::phonemize;
+pub use phonemize_use_case::{phonemize, PhonemizeError};
 pub use speak_error::SpeakError;
 pub use speaker_use_case::{Speaker, SpeakerFiles, MAX_PHONEMES};
 pub use speech_contract::{Speech, SAMPLE_RATE};

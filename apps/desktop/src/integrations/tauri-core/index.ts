@@ -28,6 +28,7 @@ export type {
   NarrationProgress,
   NarrationSummary,
   NarrationTools,
+  OptionalRuntime,
   PlannedFile,
   Pronunciation,
   PronunciationList,

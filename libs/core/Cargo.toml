@@ -23,3 +23,5 @@ flate2 = "1"
 tar = { version = "0.4", default-features = false }
 jieba-rs = "0.12"
 pinyin = "0.11"
+lindera = { version = "7.4.2", default-features = false, features = ["mmap"] }
+unicode-normalization = "0.1"

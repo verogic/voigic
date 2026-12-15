@@ -3,7 +3,7 @@ use crate::features::voice_blend::VoiceBlendError;
 /// Why a block was not spoken.
 #[derive(Debug, thiserror::Error)]
 pub enum SpeakError {
-    /// espeak-ng gave no phonemes. The message comes from the espeak-ng client.
+    /// The text gave no phonemes: espeak-ng failed or the Japanese dictionary is missing.
     #[error("{0}")]
     Phonemes(String),
     /// The model did not load or run. The message comes from the ONNX Runtime client.

@@ -8,7 +8,7 @@ export const VOICE_RECIPE_FORMAT_V2 = 'voigic.voice/2'
 export const EQUALISER_BANDS_HZ = [120, 500, 1500, 4000, 9000] as const
 
 /** The pronunciations of version 1. The code is also the espeak-ng voice name. */
-export type VoiceLanguage = 'en-gb' | 'en-us' | 'pt-br' | 'es' | 'fr-fr' | 'it' | 'hi' | 'zh'
+export type VoiceLanguage = 'en-gb' | 'en-us' | 'pt-br' | 'es' | 'fr-fr' | 'it' | 'hi' | 'zh' | 'ja'
 
 /** One voice of the blend and its weight. */
 export interface BlendEntry {

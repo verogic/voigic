@@ -158,6 +158,28 @@
           }
         ]
       }
+    },
+    "japanese-dictionary": {
+      "title": "Japanese dictionary (UniDic 2.1.2, Lindera build)",
+      "version": "7.4.2",
+      "licence": {
+        "id": "BSD-3-Clause",
+        "url": "https://github.com/lindera/lindera/releases/tag/v7.4.2",
+        "requiresAcceptance": false
+      },
+      "source": "https://github.com/lindera/lindera/releases/tag/v7.4.2",
+      "program": "lindera-unidic/metadata.json",
+      "otherCommands": [],
+      "downloads": {
+        "any": [
+          {
+            "url": "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-unidic-7.4.2.zip",
+            "sha256": "fbe0b75170a6adeaa53814869716f81ac9f52867a487697831f2a88fe8e0c5c5",
+            "sizeBytes": 46359995,
+            "archive": "zip"
+          }
+        ]
+      }
     }
   }
 }

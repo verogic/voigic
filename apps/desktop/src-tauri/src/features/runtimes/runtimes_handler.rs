@@ -9,8 +9,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use voigic_core::features::doctor::{check_speaker, locate_runtimes, RuntimeOverrides};
 use voigic_core::features::export::wav_bytes;
 use voigic_core::features::runtime_install::{
-    home_folder, install_runtime as install, installable_runtimes, plan_install, this_platform,
-    Consent, InstallSource,
+    home_folder, install_runtime as install, installable_runtimes, managed_program, plan_install,
+    this_platform, Consent, InstallSource,
 };
 
 use crate::features::engine::Engine;
@@ -55,6 +55,33 @@ pub async fn runtime_report() -> Result<Value, String> {
             .map_err(|error| error.to_string())?;
         value["plans"] = json!(plans);
         Ok(value)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// Whether an optional runtime, such as the Japanese dictionary, is installed, and its plan.
+///
+/// # Parameters
+///
+/// - `runtime`: the runtime, for example `japanese-dictionary`.
+///
+/// # Returns
+///
+/// `{ installed, plan }`.
+///
+/// # Errors
+///
+/// Returns a message when there is no home folder or voigic cannot install the runtime here.
+#[tauri::command]
+pub async fn optional_runtime(runtime: String) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = home()?;
+        let plan = plan_install(&runtime, &this_platform(), &home).map_err(|e| e.to_string())?;
+        Ok(json!({
+            "installed": managed_program(&home, &runtime).is_some(),
+            "plan": plan.to_value(),
+        }))
     })
     .await
     .map_err(|error| error.to_string())?

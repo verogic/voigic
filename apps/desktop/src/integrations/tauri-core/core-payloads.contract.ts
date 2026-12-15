@@ -49,6 +49,12 @@ export interface RuntimeReport {
 }
 
 /** A step of an installation. */
+/** Whether an optional runtime, such as the Japanese dictionary, is installed, and its plan. */
+export interface OptionalRuntime {
+  installed: boolean
+  plan:      InstallPlan
+}
+
 export type InstallStep = 'downloading' | 'copying' | 'verifying' | 'extracting' | 'installing'
 
 /** The payload of the `install-progress` event. */

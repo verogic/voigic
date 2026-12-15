@@ -44,6 +44,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             runtimes_handler::runtime_report,
             runtimes_handler::install_runtime,
+            runtimes_handler::optional_runtime,
             runtimes_handler::cancel_install,
             runtimes_handler::check_device,
             voice_designer_handler::engine_info,
