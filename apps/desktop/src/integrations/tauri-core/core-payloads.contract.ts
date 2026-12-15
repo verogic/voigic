@@ -82,6 +82,47 @@ export interface EngineInfo {
   readyMs:     number
 }
 
+/** One block of a narration, as `narrate_script` describes it. Times are in seconds. */
+export interface NarrationBlock {
+  index:     number
+  text:      string
+  start:     number
+  end:       number
+  sentences: number
+}
+
+/** The result of the `narrate_script` command. */
+export interface NarrationSummary {
+  seconds: number
+  /** The blocks that were spoken now; the others came from the cache. */
+  spoken:  number
+  blocks:  NarrationBlock[]
+}
+
+/** The `narration-progress` event: the block that is spoken now. */
+export interface NarrationProgress {
+  block:  number
+  blocks: number
+}
+
+/** The result of the `narration_tools` command. */
+export interface NarrationTools {
+  ffmpeg:        string | null
+  ffmpegCommand: string
+}
+
+/** One entry of a pronunciation list: IPA between slashes, or a respelling. */
+export interface Pronunciation {
+  word: string
+  say:  string
+}
+
+/** A pronunciation list file (`voigic.pronunciations/1`). */
+export interface PronunciationList {
+  format:  'voigic.pronunciations/1'
+  entries: Pronunciation[]
+}
+
 /** The ids of the native menu items that the window answers. */
 export type MenuCommand =
   | 'new-voice' |

@@ -8,7 +8,7 @@ Give your videos a consistent, original voice, without cloning anyone.
 
 voigic is a free, open-source desktop app. It designs an original synthetic voice as a blend of the voices that Kokoro v1.0 already has, saves it as a small JSON voice recipe, and narrates scripts with captions. The voice belongs to no real person.
 
-**Status: milestone 2 (installs).** `voigic speak` turns text into a WAV file with a voice recipe, with the same samples as kokoro-onnx for the same blend. `voigic install` and `voigic doctor` fetch and check what it needs. There is no window yet. See [PROGRESS.md](PROGRESS.md).
+**Status: milestone 4 (narration).** The desktop app has a first-start wizard, the voice designer and the narration view. `voigic speak` and `voigic narrate` do the same from the command line, with the same samples as kokoro-onnx for the same blend. The app is not released yet. See [PROGRESS.md](PROGRESS.md).
 
 ## Layout
 
@@ -61,7 +61,15 @@ voigic speak --recipe r.json --out intro.wav --json "Text"    one JSON object: o
 echo Text | voigic speak --recipe r.json -                       the text from standard input
 ```
 
-The output is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema.
+## Narrate
+
+```
+voigic narrate --recipe docs/examples/verogic-narrator.json --script docs/examples/intro.md --pronunciations docs/examples/pronunciations.json
+```
+
+This writes `intro.wav`, `intro.vtt`, `intro.srt`, `intro.txt` and `intro.timing.json` beside the script, and `intro.mp3` with `--mp3` when FFmpeg is present. [docs/narration.md](docs/narration.md) has the script rules, the pronunciation list and the file formats.
+
+The output of `speak` is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema.
 
 ## Decisions
 

@@ -1,9 +1,9 @@
-import { Alert, Badge, Button, Spinner, StatusBar, Toaster } from '@verogic/react'
+import { Alert, Badge, Button, SegmentedControl, SegmentedControlItem, Spinner, StatusBar, Toaster } from '@verogic/react'
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 
 import { callCore, onFilesDropped, onMenuCommand, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
-import { NarrationView } from '../narration'
+import { NarrationView, useNarration } from '../narration'
 import { SetupWizard } from '../setup'
 import { useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
 import { APP_SHELL_CONTENT as CONTENT } from './app-shell.content'
@@ -33,6 +33,7 @@ export function VoigicApp (): JSX.Element {
 
   const info = engine.kind === 'ready' ? engine.info : null
   const designer = useVoiceDesigner(info, notify)
+  const narration = useNarration(designer.recipe, notify)
 
   const startEngine = useCallback(async () => {
     setEngine({ kind: 'loading' })
@@ -57,7 +58,7 @@ export function VoigicApp (): JSX.Element {
     void startEngine().then((ready) => { setView(ready ? 'designer' : 'setup') })
   }, [startEngine])
 
-  const actionsRef = useRef<{ command: (id: MenuCommand) => void, drop: (path: string) => void }>({ command: () => {}, drop: () => {} })
+  const actionsRef = useRef<{ command: (id: MenuCommand) => void, drop: (path: string) => void, dropScript: (path: string) => void }>({ command: () => {}, drop: () => {}, dropScript: () => {} })
   actionsRef.current = {
     command: (id) => {
       const actions: Record<MenuCommand, () => void> = {
@@ -81,6 +82,10 @@ export function VoigicApp (): JSX.Element {
       void designer.open(path)
       setView('designer')
     },
+    dropScript: (path) => {
+      void narration.openScript(path)
+      setView('narration')
+    },
   }
 
   useEffect(() => {
@@ -94,7 +99,9 @@ export function VoigicApp (): JSX.Element {
     const stopMenu = onMenuCommand((id) => { actionsRef.current.command(id) })
     const stopDrop = onFilesDropped((paths) => {
       const recipe = paths.find((path) => path.toLowerCase().endsWith('.json'))
+      const script = paths.find((path) => /\.(?:txt|md|markdown)$/i.test(path))
       if (recipe !== undefined) actionsRef.current.drop(recipe)
+      else if (script !== undefined) actionsRef.current.dropScript(script)
     })
 
     return () => {
@@ -111,6 +118,14 @@ export function VoigicApp (): JSX.Element {
 
   return (
     <div className='flex h-screen flex-col bg-background text-foreground'>
+      {(view === 'designer' || view === 'narration') && (
+        <div className='flex justify-center border-b border-border px-3 py-1.5'>
+          <SegmentedControl aria-label={CONTENT.viewLabel} value={view} onValueChange={(value) => { setView(value as 'designer' | 'narration') }}>
+            <SegmentedControlItem value='designer'>{CONTENT.designerTitle}</SegmentedControlItem>
+            <SegmentedControlItem value='narration'>{CONTENT.narrationTitle}</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+      )}
       <main className='min-h-0 flex-1'>
         {view === 'loading' && (
           <div className='flex h-full items-center justify-center gap-3'>
@@ -133,7 +148,7 @@ export function VoigicApp (): JSX.Element {
             </div>
           </div>
         )}
-        {view === 'narration' && <NarrationView engine={info} recipe={designer.recipe} notify={notify} />}
+        {view === 'narration' && <NarrationView narration={narration} engine={info} voiceName={designer.recipe === null ? null : designer.voice.name} />}
       </main>
       <StatusBar
         start={<EngineBadge engine={engine} />}

@@ -15,7 +15,7 @@ Written 2026-12-15. This page records **what voigic uses and under which licence
 
 ## The crates and packages
 
-Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads what each package says, not licence texts). The table lists what `libs/core` and `apps/cli` link. The desktop app adds Tauri, React and `@verogic/react` (MIT).
+Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads what each package says, not licence texts). The table lists what `libs/core` and `apps/cli` link. The desktop app is listed apart, below.
 
 ### Rust crates
 
@@ -87,6 +87,16 @@ Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads
 | zip | 2.6.1 | MIT |
 | zmij | 1.0.23 | MIT |
 | zopfli | 0.8.4 | Apache-2.0 |
+
+### The desktop app
+
+`python tools/list_licences.py apps/desktop/src-tauri` lists 443 crates for the window (Tauri 2, its plugins `dialog` and `opener`, WebView2 bindings, `base64`, `serde_json`). By what they say:
+
+- All are MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, CC0 or Unicode-3.0, alone or in an `OR` that includes one, except the five below.
+- MPL-2.0, unmodified, through Tauri's HTML and CSS handling: `cssparser` 0.38.0, `cssparser-macros` 0.7.1, `dtoa-short` 0.3.5, `option-ext` 0.2.0, `selectors` 0.41.0. MPL-2.0 is file-level: a release must say where the source of these files is (crates.io) and keep their notices. This goes in the third-party notices file (Still open, item 2).
+- `r-efi` is `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; voigic takes it under MIT.
+
+The npm packages of the window are React and React DOM (MIT), `@verogic/react` (MIT), `@tauri-apps/api` and `@tauri-apps/plugin-dialog` (MIT OR Apache-2.0), `sonner` (MIT), `lucide-react` (ISC) and Tailwind CSS (MIT). Vite bundles them into the window; their notices go in the same notices file.
 
 ### Data inside voigic
 

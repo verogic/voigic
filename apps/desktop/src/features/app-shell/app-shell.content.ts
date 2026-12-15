@@ -9,5 +9,7 @@ export const APP_SHELL_CONTENT = {
   missingTitle:   'voigic cannot speak yet',
   missingText:    (parts: string) => `Missing: ${parts}.`,
   checkComputer:  'Check this computer',
+  viewLabel:      'View',
+  designerTitle:  'Voice designer',
   narrationTitle: 'Narration',
 } as const

@@ -4,9 +4,13 @@ export {
   onFilesDropped,
   onInstallProgress,
   onMenuCommand,
+  onNarrationProgress,
   pickFolder,
+  pickPronunciationsToOpen,
+  pickPronunciationsToSave,
   pickRecipeToOpen,
   pickRecipeToSave,
+  pickScriptToOpen,
 } from './core.client'
 export type { BrowserCore } from './core.client'
 export type {
@@ -16,7 +20,13 @@ export type {
   InstallProgress,
   InstallStep,
   MenuCommand,
+  NarrationBlock,
+  NarrationProgress,
+  NarrationSummary,
+  NarrationTools,
   PlannedFile,
+  Pronunciation,
+  PronunciationList,
   RuntimeOrigin,
   RuntimeReport,
   RuntimeStatus,

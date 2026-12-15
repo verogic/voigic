@@ -102,6 +102,30 @@ function report () {
   }
 }
 
+const SAMPLE_SCRIPT = 'Meet pargic.\n\npargic turns a folder of photos into a story. [0.5s] It runs on your own computer.\n'
+
+/**
+ * A narration summary with made-up times: two seconds for each sentence.
+ *
+ * @param script - The script text.
+ * @returns The summary, as the core gives it.
+ */
+function narrationSummary (script: string): unknown {
+  const paragraphs = script.split(/\n\s*\n/).map((text) => text.replaceAll(/\[[\d.]+\s*s\]/g, '').replaceAll(/\s+/g, ' ').trim()).filter((text) => text !== '')
+  let time = 0
+  const blocks = paragraphs.map((text, index) => {
+    const sentences = text.split(/(?<=[.!?])\s+/).length
+    const start = time
+    time += sentences * 2
+    const block = { index: index + 1, text, start, end: time, sentences }
+    time += 0.8
+
+    return block
+  })
+
+  return { seconds: Math.max(0, time - 0.8), spoken: blocks.length, blocks }
+}
+
 async function wait (ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -144,8 +168,30 @@ export const browserCore: BrowserCore = {
         return toneWav(1.2)
       }
       case 'read_recipe_file':
-      case 'write_recipe_file': {
+      case 'write_recipe_file':
+      case 'write_pronunciations_file':
+      case 'stop_narration': {
         return null
+      }
+      case 'narration_tools': {
+        return { ffmpeg: null, ffmpegCommand: 'winget install --id Gyan.FFmpeg -e' }
+      }
+      case 'read_text_file': {
+        return SAMPLE_SCRIPT
+      }
+      case 'narrate_script': {
+        await wait(500)
+
+        return narrationSummary(String(args?.script))
+      }
+      case 'narration_audio': {
+        return toneWav(args?.block === null || args?.block === undefined ? 3 : 1)
+      }
+      case 'export_narration': {
+        const stem = `${String(args?.folder)}\\${String(args?.name)}`
+        const extensions = ['wav', 'vtt', 'srt', 'txt', 'timing.json', ...(args?.mp3 === true ? ['mp3'] : [])]
+
+        return extensions.map((extension) => `${stem}.${extension}`)
       }
       default: {
         throw new Error(`the stand-in core does not know ${command}`)

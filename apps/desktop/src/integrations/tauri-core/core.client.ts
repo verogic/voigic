@@ -3,7 +3,7 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open, save } from '@tauri-apps/plugin-dialog'
 
-import type { InstallProgress, MenuCommand } from './core-payloads.contract'
+import type { InstallProgress, MenuCommand, NarrationProgress } from './core-payloads.contract'
 
 /** A stand-in for the Rust side, for a page that runs in a plain browser during development. */
 export interface BrowserCore {
@@ -102,6 +102,18 @@ export async function onFilesDropped (onFiles: (paths: string[]) => void): Promi
   })
 }
 
+/**
+ * Listens to the progress of a narration.
+ *
+ * @param onProgress - Called before each block.
+ * @returns A function that stops listening.
+ */
+export async function onNarrationProgress (onProgress: (progress: NarrationProgress) => void): Promise<UnlistenFn> {
+  if (!isTauri()) return () => {}
+
+  return await listen<NarrationProgress>('narration-progress', ({ payload }) => { onProgress(payload) })
+}
+
 /** The file filter of voice recipes in the open and save dialogs. */
 const RECIPE_FILTER = [{ name: 'voigic voice recipe', extensions: ['json'] }]
 
@@ -132,4 +144,36 @@ export async function pickRecipeToSave (suggestedName: string): Promise<string |
  */
 export async function pickFolder (title: string): Promise<string | null> {
   return isTauri() ? (await open({ multiple: false, directory: true, title })) : null
+}
+
+/** The file filters of scripts and pronunciation lists. */
+const SCRIPT_FILTER = [{ name: 'Script', extensions: ['txt', 'md'] }]
+const PRONUNCIATIONS_FILTER = [{ name: 'voigic pronunciation list', extensions: ['json'] }]
+
+/**
+ * Asks the user for a script to open.
+ *
+ * @returns The path, or `null` when the user cancelled.
+ */
+export async function pickScriptToOpen (): Promise<string | null> {
+  return isTauri() ? (await open({ multiple: false, directory: false, filters: SCRIPT_FILTER })) : null
+}
+
+/**
+ * Asks the user for a pronunciation list to open.
+ *
+ * @returns The path, or `null` when the user cancelled.
+ */
+export async function pickPronunciationsToOpen (): Promise<string | null> {
+  return isTauri() ? (await open({ multiple: false, directory: false, filters: PRONUNCIATIONS_FILTER })) : null
+}
+
+/**
+ * Asks the user where to save a pronunciation list.
+ *
+ * @param suggestedName - The file name to suggest.
+ * @returns The path, or `null` when the user cancelled.
+ */
+export async function pickPronunciationsToSave (suggestedName: string): Promise<string | null> {
+  return isTauri() ? (await save({ defaultPath: suggestedName, filters: PRONUNCIATIONS_FILTER })) : null
 }

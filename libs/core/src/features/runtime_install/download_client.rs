@@ -1,5 +1,6 @@
+use crate::shared::background_process::background_command;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::Duration;
 
 use super::install_error::InstallError;
@@ -27,7 +28,7 @@ pub(super) fn download(
     target: &Path,
     on_bytes: &dyn Fn(u64) -> bool,
 ) -> Result<(), InstallError> {
-    let mut child = Command::new("curl")
+    let mut child = background_command("curl")
         .args([
             "--location",
             "--fail",

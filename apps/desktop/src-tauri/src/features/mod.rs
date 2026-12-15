@@ -2,6 +2,7 @@
 
 pub mod app_menu;
 pub mod engine;
+pub mod narration;
 pub mod navigation_guard;
 pub mod runtimes;
 pub mod voice_designer;

@@ -1,5 +1,5 @@
+use crate::shared::background_process::background_command;
 use std::path::Path;
-use std::process::Command;
 
 use super::install_error::InstallError;
 
@@ -19,7 +19,7 @@ pub(super) fn extract_msi(msi: &Path, into: &Path) -> Result<(), InstallError> {
     let failed = |reason: String| InstallError::Failed(format!("cannot extract the MSI: {reason}"));
     let msi = std::path::absolute(msi).map_err(|error| failed(error.to_string()))?;
     let into = std::path::absolute(into).map_err(|error| failed(error.to_string()))?;
-    let status = Command::new("msiexec")
+    let status = background_command("msiexec")
         .arg("/a")
         .arg(&msi)
         .arg("/qn")

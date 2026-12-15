@@ -25,6 +25,7 @@ def rust_rows(workspace: str) -> list[tuple[str, str, str]]:
         cwd=workspace,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     data = json.loads(run.stdout)
@@ -112,6 +113,7 @@ def main() -> int:
             [arguments.python, __file__, "--python-only", *arguments.packages],
             capture_output=True,
             text=True,
+        encoding="utf-8",
             check=True,
         )
         print("## Python packages\n")

@@ -1,6 +1,6 @@
 # Progress
 
-Last update: 2026-12-15 (milestone 3). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
+Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
 
 ## Milestones
 
@@ -10,7 +10,7 @@ Last update: 2026-12-15 (milestone 3). The plan is the founder's `apps/voigic/de
 | 1 | Speak from the command line | **done** (2026-12-15) | `voigic speak --recipe r.json "text"` writes a WAV that matches kokoro-onnx for the same blend |
 | 2 | Installs | **done** (2026-12-15) | `voigic doctor` and `voigic install` fetch the model, the voices and espeak-ng with pinned hashes and consent, on Windows |
 | 3 | Voice designer | **done** (2026-12-15) | The desktop app blends voices, plays the test sentence, compares A/B and saves recipes. The device check catches silent output |
-| 4 | Narration | to do | Script to blocks, pauses, the pronunciation list, export of WAV, WebVTT, SRT, transcript and timing JSON |
+| 4 | Narration | **done** (2026-12-15) | Script to blocks, pauses, the pronunciation list, export of WAV, WebVTT, SRT, transcript and timing JSON |
 | 5 | Bridge | to do | `website/videos` narrates with a voigic recipe. Both pargic videos render with the new voice |
 | 6 | Release | to do | Signed Windows installer, GitHub release, product page on verogic.com, entry in the claims register |
 | 7 | macOS and Linux | to do | The same installs and device check on both, with their own pinned downloads |
@@ -28,9 +28,14 @@ Last update: 2026-12-15 (milestone 3). The plan is the founder's `apps/voigic/de
 - Milestone 3 (2026-12-15): the desktop window. Front end with `@verogic/react` 0.22 (`data-product="voigic"`, desk density): first-start wizard (Stepper: what voigic needs, install with progress and stop, device check that plays the sentence), voice designer (SplitView with the 54 voices, filter, weight sliders, Inspector with Voice, Compare A/B and Recipe tabs, Surprise me, open and save recipes, drop a recipe file), status bar and toasts. Rust side: commands for the report, install with progress events, the device check, the engine and speech as WAV bytes, recipe files. Native menu (File, Edit, View, Help with About and Licences). Hardening as in daygic: no browser keys (reload, print, find, zoom, devtools in release), no default context menu, a cut/copy/paste menu in text fields, external links to the system browser, a dropped file never navigates, text selection only in fields, strict CSP, two dialog permissions. NSIS installer (current user, MIT licence page): `voigic_0.0.0_x64-setup.exe`, 2.83 MiB.
 - Verified: lint, types and 23 Jest tests; the whole flow in a browser with the stand-in core (`src/testing`); the release `voigic.exe` opens its window. Not verified by hand: the native window with real speech and the installer run.
 
+- Milestone 4 (2026-12-15): narration. Core slice `narration` (script to blocks and sentences, Markdown marks, pause tags, abbreviations, the pronunciation list with IPA or respellings, sentence timing, long sentences split at their clauses), `export` (WebVTT, SRT, transcript, timing JSON, MP3) and `integrations/ffmpeg`. `voigic narrate`. The window's Narration view: script, blocks with their own Play button, pronunciation editor, export, a block cache so only changed blocks are spoken again, and a Voice designer / Narration switch. `docs/narration.md`.
+- Verified: 14 narration and 4 export tests; `voigic narrate` on a Markdown script with a pronunciation list wrote all six files with real speech (3 blocks, 13.3 s), and the caption times show the 0.35 s, 0.8 s and tag pauses. The view runs in a browser with the stand-in core.
+- Fixed on the way: the core started espeak-ng, curl and msiexec with a console window, which flashes in the desktop app. `shared/background_process` starts them with `CREATE_NO_WINDOW`.
+
 ## Remaining
 
-- Milestone 4 (narration) is next.
+- Milestone 5 (bridge) changes the website repository, which this work may not touch. What it needs is in the decisions table of the session report: `website/videos/tools/write-narration.ts` calls `voigic narrate --json` (or `voigic speak --recipe`) in place of `speak-kokoro.py`.
+- Milestone 6 (release): the installer builds; signing, the GitHub release and the product page are the founder's.
 - GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.
 - Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). `@verogic/react` 0.22 knows voigic, and the window uses it.
 - `libs/recipe-format` runs Jest with `--passWithNoTests`: it holds types and a schema only.
@@ -52,3 +57,9 @@ Last update: 2026-12-15 (milestone 3). The plan is the founder's `apps/voigic/de
 - In a plain browser during development, the front end uses a stand-in core with a tone, so the screens can be checked without Tauri. A release build refuses it.
 - The installer installs for the current user only, with no administrator rights, like the runtimes.
 - The window program is `voigic.exe` (`mainBinaryName`), the same name as the CLI. They live in different folders.
+- A pause tag adds silence; it does not replace the sentence pause. Sentence pause 0.35 s, paragraph pause 0.8 s, clause pause 0.15 s, tags at most 10 s.
+- IPA in the pronunciation list goes between slashes; anything else is a respelling. Whole words, any case, the longest entry first.
+- The timing JSON is `voigic.timing/1`, times in seconds rounded to milliseconds. Captions have one cue for each sentence.
+- MP3 is LAME VBR quality 2 through FFmpeg. voigic finds FFmpeg (`VOIGIC_FFMPEG`, then the PATH) and never installs it.
+- The window does not offer "regenerate a block": Kokoro is deterministic, so the same input gives the same audio. The block cache speaks again only the blocks whose text, voice or pronunciation list changed.
+- The window reads `.txt`, `.md` and `.json` files only, at most 2 MiB, so a page cannot ask the core for any other file.

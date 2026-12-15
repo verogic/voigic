@@ -1,6 +1,7 @@
+use crate::shared::background_process::background_command;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use super::espeak_ng_error::EspeakNgError;
 
@@ -117,7 +118,7 @@ impl EspeakNg {
             program: self.program.clone(),
             source,
         };
-        let mut command = Command::new(&self.program);
+        let mut command = background_command(&self.program);
         command.args(["-q", "-b", "1", "--ipa", "-v", voice]);
         if let Some(data) = &self.data_path {
             command.arg(format!("--path={}", data.display()));
