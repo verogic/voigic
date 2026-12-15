@@ -17,10 +17,13 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
-    "@verogic/react": "^0.21.1",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@verogic/react": "^0.22.0",
+    "@voigic/recipe-format": "^0.0.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8"
   },
   "jest": {
     "moduleNameMapper": {

@@ -1,0 +1,140 @@
+import type { VoiceLanguage } from '@voigic/recipe-format'
+import { Button, Code, Field, Inspector, SegmentedControl, SegmentedControlItem, Slider, Text, Textarea } from '@verogic/react'
+import { Play, Square } from 'lucide-react'
+import { useMemo, type JSX } from 'react'
+
+import type { EngineInfo } from '../../integrations/tauri-core'
+import { CompareSlots } from './compare-slots.component'
+import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
+import { describeVoice } from './voice-catalogue.algorithm'
+import { LANGUAGE_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
+import type { VoiceDesigner } from './voice-designer.hook'
+
+/** Props of {@link VoiceSettings}. */
+export interface VoiceSettingsProps {
+  designer: VoiceDesigner
+  engine:   EngineInfo | null
+}
+
+const LANGUAGES: readonly VoiceLanguage[] = ['en-gb', 'en-us', 'pt-br']
+
+/**
+ * The detail pane of the designer: the pronunciation, the speed and the blend, the A/B comparison
+ * and the recipe, with the test sentence and the Play button at the foot.
+ *
+ * @param props - The designer and the engine.
+ * @returns The inspector.
+ */
+export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.Element {
+  const { voice, recipe } = designer
+  const entries = blendEntries(voice.blend)
+  const shares = useMemo(() => blendShares(voice.blend), [voice.blend])
+  const subtitle = CONTENT.subtitle(entries.length, LANGUAGE_NAMES[voice.language], CONTENT.speedValue(voice.speed))
+
+  const voiceTab = (
+    <div className='flex flex-col gap-5'>
+      <Field label={CONTENT.languageLabel}>
+        <SegmentedControl fitted value={voice.language} onValueChange={(value) => { designer.setLanguage(value as VoiceLanguage) }}>
+          {LANGUAGES.map((language) => (
+            <SegmentedControlItem key={language} value={language}>{LANGUAGE_SHORT_NAMES[language]}</SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </Field>
+      <Field label={CONTENT.speedLabel}>
+        <Slider
+          aria-label={CONTENT.speedLabel}
+          min={SPEED_RANGE.min * 100}
+          max={SPEED_RANGE.max * 100}
+          step={5}
+          marks={[{ value: 50, label: '0.5×' }, { value: 100, label: '1×' }, { value: 150, label: '1.5×' }, { value: 200, label: '2×' }]}
+          showValue
+          formatValue={(value) => CONTENT.speedValue(value / 100)}
+          value={[Math.round(voice.speed * 100)]}
+          onValueChange={([value]) => { designer.setSpeed(value / 100) }}
+        />
+      </Field>
+      <div className='flex flex-col gap-2'>
+        <Text size='sm' weight='medium'>{CONTENT.blendLabel}</Text>
+        {entries.length === 0
+          ? <Text size='sm' tone='muted'>{CONTENT.emptyBlendText}</Text>
+          : (
+              <ul className='flex flex-col gap-1'>
+                {entries.map((entry) => (
+                  <li key={entry.voice} className='flex items-center justify-between gap-3 text-sm'>
+                    <span>{describeVoice(entry.voice).name} <span className='text-muted-foreground'>({entry.voice})</span></span>
+                    <span className='tabular-nums'>{CONTENT.share(shares[entry.voice])}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+      </div>
+      <Text size='xs' tone='muted'>{CONTENT.pitchNote}</Text>
+    </div>
+  )
+
+  const recipeTab = (
+    <dl className='flex flex-col gap-3 text-sm'>
+      <div>
+        <dt className='text-muted-foreground'>{CONTENT.recipeFile}</dt>
+        <dd className='selectable break-all'>{designer.file ?? CONTENT.recipeNoFile}</dd>
+      </div>
+      <div>
+        <dt className='text-muted-foreground'>{CONTENT.engine}</dt>
+        <dd>kokoro {engine?.version ?? '1.0'}</dd>
+      </div>
+      <div>
+        <dt className='text-muted-foreground'>{CONTENT.modelSha}</dt>
+        <dd className='selectable break-all'><Code>{engine?.modelSha256 ?? '…'}</Code></dd>
+      </div>
+      {recipe !== null && (
+        <pre className='selectable overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs'>{JSON.stringify(recipe, null, 2)}</pre>
+      )}
+    </dl>
+  )
+
+  const footer = (
+    <div className='flex flex-col gap-2'>
+      <Field label={CONTENT.sentenceLabel}>
+        <Textarea rows={3} value={designer.sentence} onChange={(event) => { designer.setSentence(event.target.value) }} />
+      </Field>
+      <div className='flex items-center gap-3'>
+        {designer.speaking
+          ? <Button variant='outline' onClick={designer.stop}><Square aria-hidden />{CONTENT.stop}</Button>
+          : (
+              <Button disabled={recipe === null || designer.sentence.trim() === ''} onClick={() => { void designer.play() }}>
+                <Play aria-hidden />{CONTENT.play}
+              </Button>
+            )}
+        {designer.speaking && <Text as='span' size='sm' tone='muted'>{CONTENT.speaking}</Text>}
+      </div>
+    </div>
+  )
+
+  return (
+    <Inspector
+      className='h-full'
+      title={voice.name}
+      subtitle={subtitle}
+      hue='pink'
+      tabs={[
+        { value: 'voice', label: CONTENT.tabVoice, content: voiceTab },
+        {
+          value:   'compare',
+          label:   CONTENT.tabCompare,
+          content: (
+            <CompareSlots
+              slots={designer.slots}
+              canKeep={recipe !== null}
+              speaking={designer.speaking}
+              onKeep={designer.keep}
+              onPlay={(kept) => { void designer.play(kept) }}
+              onUse={designer.use}
+            />
+          ),
+        },
+        { value: 'recipe', label: CONTENT.tabRecipe, content: recipeTab },
+      ]}
+      footer={footer}
+    />
+  )
+}

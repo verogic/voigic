@@ -1,19 +1,165 @@
-import { AppShell, ThemeRoot } from '@verogic/react'
+import { Alert, Badge, Button, Spinner, StatusBar, Toaster } from '@verogic/react'
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
+import { toast } from 'sonner'
 
-import { APP_SHELL_CONTENT } from './app-shell.content'
-import { THEME } from './theme.config'
+import { callCore, onFilesDropped, onMenuCommand, type EngineInfo, type MenuCommand, type RuntimeReport } from '../../integrations/tauri-core'
+import { NarrationView } from '../narration'
+import { SetupWizard } from '../setup'
+import { useVoiceDesigner, VoiceDesigner, type DesignerNotice } from '../voice-designer'
+import { APP_SHELL_CONTENT as CONTENT } from './app-shell.content'
+import { menuShortcut } from './menu-shortcut.algorithm'
+
+/** Where the speech engine is. */
+type EngineState =
+  | { kind: 'loading' } |
+  { kind: 'ready', info: EngineInfo } |
+  { kind: 'missing', parts: string[] } |
+  { kind: 'error', message: string }
 
 /**
- * The voigic window: the theme and the app frame. The screens come with milestone 3.
+ * The voigic window: the first-start wizard when parts are missing, else the voice designer or the
+ * narration, with the status bar and the toasts. It answers the native menu and its shortcuts.
  *
  * @returns The app.
  */
-export function VoigicApp () {
+export function VoigicApp (): JSX.Element {
+  const [view, setView] = useState<'loading' | 'setup' | 'designer' | 'narration'>('loading')
+  const [engine, setEngine] = useState<EngineState>({ kind: 'loading' })
+
+  const notify = useCallback((notice: DesignerNotice) => {
+    if (notice.tone === 'success') toast.success(notice.title, { description: notice.detail })
+    else toast.error(notice.title, { description: notice.detail })
+  }, [])
+
+  const info = engine.kind === 'ready' ? engine.info : null
+  const designer = useVoiceDesigner(info, notify)
+
+  const startEngine = useCallback(async () => {
+    setEngine({ kind: 'loading' })
+    try {
+      const report = await callCore<RuntimeReport>('runtime_report')
+      if (!report.ready) {
+        setEngine({ kind: 'missing', parts: report.missing })
+
+        return false
+      }
+      setEngine({ kind: 'ready', info: await callCore<EngineInfo>('engine_info') })
+
+      return true
+    } catch (error) {
+      setEngine({ kind: 'error', message: String(error) })
+
+      return true
+    }
+  }, [])
+
+  useEffect(() => {
+    void startEngine().then((ready) => { setView(ready ? 'designer' : 'setup') })
+  }, [startEngine])
+
+  const actionsRef = useRef<{ command: (id: MenuCommand) => void, drop: (path: string) => void }>({ command: () => {}, drop: () => {} })
+  actionsRef.current = {
+    command: (id) => {
+      const actions: Record<MenuCommand, () => void> = {
+        'new-voice': () => {
+          designer.newVoice()
+          setView('designer')
+        },
+        'open-recipe': () => {
+          void designer.open()
+          setView('designer')
+        },
+        'save-recipe':    () => { void designer.save(false) },
+        'save-recipe-as': () => { void designer.save(true) },
+        'check-computer': () => { setView('setup') },
+        'show-designer':  () => { setView('designer') },
+        'show-narration': () => { setView('narration') },
+      }
+      actions[id]()
+    },
+    drop: (path) => {
+      void designer.open(path)
+      setView('designer')
+    },
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      const id = menuShortcut(event)
+      if (id === null) return
+      event.preventDefault()
+      actionsRef.current.command(id)
+    }
+    addEventListener('keydown', onKey)
+    const stopMenu = onMenuCommand((id) => { actionsRef.current.command(id) })
+    const stopDrop = onFilesDropped((paths) => {
+      const recipe = paths.find((path) => path.toLowerCase().endsWith('.json'))
+      if (recipe !== undefined) actionsRef.current.drop(recipe)
+    })
+
+    return () => {
+      removeEventListener('keydown', onKey)
+      void stopMenu.then((unlisten) => { unlisten() })
+      void stopDrop.then((unlisten) => { unlisten() })
+    }
+  }, [])
+
+  const leaveSetup = (): void => {
+    setView('designer')
+    void startEngine()
+  }
+
   return (
-    <ThemeRoot product={THEME.product} hue={THEME.hue} density={THEME.density} className='min-h-screen'>
-      <AppShell product={THEME.product} brand='logo' nav={[]}>
-        <p>{APP_SHELL_CONTENT.placeholder}</p>
-      </AppShell>
-    </ThemeRoot>
+    <div className='flex h-screen flex-col bg-background text-foreground'>
+      <main className='min-h-0 flex-1'>
+        {view === 'loading' && (
+          <div className='flex h-full items-center justify-center gap-3'>
+            <Spinner label={CONTENT.loading} />
+          </div>
+        )}
+        {view === 'setup' && <SetupWizard onDone={leaveSetup} />}
+        {view === 'designer' && (
+          <div className='flex h-full flex-col'>
+            {engine.kind === 'missing' && (
+              <Alert tone='warning' title={CONTENT.missingTitle} className='m-3'>
+                <div className='flex items-center gap-3'>
+                  <span>{CONTENT.missingText(engine.parts.join(', '))}</span>
+                  <Button size='sm' variant='outline' onClick={() => { setView('setup') }}>{CONTENT.checkComputer}</Button>
+                </div>
+              </Alert>
+            )}
+            <div className='min-h-0 flex-1'>
+              <VoiceDesigner designer={designer} engine={info} />
+            </div>
+          </div>
+        )}
+        {view === 'narration' && <NarrationView engine={info} recipe={designer.recipe} notify={notify} />}
+      </main>
+      <StatusBar
+        start={<EngineBadge engine={engine} />}
+        end={designer.lastFirstMs === null ? null : <span>{CONTENT.firstSound(designer.lastFirstMs)}</span>}
+      />
+      <Toaster />
+    </div>
   )
+}
+
+/**
+ * The engine state in the status bar, as a dot and words.
+ *
+ * @param props - The engine state.
+ * @param props.engine - The engine state.
+ * @returns The badge.
+ */
+function EngineBadge ({ engine }: { engine: EngineState }): JSX.Element {
+  switch (engine.kind) {
+    case 'loading': { return <span className='flex items-center gap-2'><Spinner className='size-3' />{CONTENT.engineLoading}</span>
+    }
+    case 'ready': { return <Badge variant='success' dot>{CONTENT.engineReady(engine.info.version)}</Badge>
+    }
+    case 'missing': { return <Badge variant='warning' dot>{CONTENT.engineMissing}</Badge>
+    }
+    case 'error': { return <Badge variant='danger' dot title={engine.message}>{CONTENT.engineError}</Badge>
+    }
+  }
 }

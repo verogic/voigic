@@ -1,4 +1,13 @@
-/** The text of the voigic window frame. */
+/** The words of the voigic window frame. */
 export const APP_SHELL_CONTENT = {
-  placeholder: 'voigic is a workspace only. The voice designer comes in milestone 3.',
+  loading:        'Looking at this computer…',
+  engineLoading:  'Engine loading',
+  engineReady:    (version: string) => `Engine ready · kokoro ${version}`,
+  engineMissing:  'Engine missing parts',
+  engineError:    'Engine stopped',
+  firstSound:     (ms: number) => `First sound in ${(ms / 1000).toFixed(1)} s`,
+  missingTitle:   'voigic cannot speak yet',
+  missingText:    (parts: string) => `Missing: ${parts}.`,
+  checkComputer:  'Check this computer',
+  narrationTitle: 'Narration',
 } as const

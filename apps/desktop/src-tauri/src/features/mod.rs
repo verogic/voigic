@@ -1,0 +1,7 @@
+//! The features of the voigic window, one slice each.
+
+pub mod app_menu;
+pub mod engine;
+pub mod navigation_guard;
+pub mod runtimes;
+pub mod voice_designer;

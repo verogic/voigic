@@ -1,6 +1,6 @@
 # Progress
 
-Last update: 2026-12-15 (milestone 2). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
+Last update: 2026-12-15 (milestone 3). The plan is the founder's `apps/voigic/development-plan.md` (verogic project folder). This file is the short map between sessions.
 
 ## Milestones
 
@@ -9,7 +9,7 @@ Last update: 2026-12-15 (milestone 2). The plan is the founder's `apps/voigic/de
 | 0 | Workspace | **done** (2026-12-15) | The repository exists with smith, CI, the slices empty, the ADRs, PROGRESS.md and licences.md |
 | 1 | Speak from the command line | **done** (2026-12-15) | `voigic speak --recipe r.json "text"` writes a WAV that matches kokoro-onnx for the same blend |
 | 2 | Installs | **done** (2026-12-15) | `voigic doctor` and `voigic install` fetch the model, the voices and espeak-ng with pinned hashes and consent, on Windows |
-| 3 | Voice designer | to do | The desktop app blends voices, plays the test sentence, compares A/B and saves recipes. The device check catches silent output |
+| 3 | Voice designer | **done** (2026-12-15) | The desktop app blends voices, plays the test sentence, compares A/B and saves recipes. The device check catches silent output |
 | 4 | Narration | to do | Script to blocks, pauses, the pronunciation list, export of WAV, WebVTT, SRT, transcript and timing JSON |
 | 5 | Bridge | to do | `website/videos` narrates with a voigic recipe. Both pargic videos render with the new voice |
 | 6 | Release | to do | Signed Windows installer, GitHub release, product page on verogic.com, entry in the claims register |
@@ -25,13 +25,15 @@ Last update: 2026-12-15 (milestone 2). The plan is the founder's `apps/voigic/de
 - Milestone 1, closed: with the real espeak-ng 1.52.0 program both golden tests pass. An extracted espeak-ng needs `--path` to its data folder, so `EspeakNg::find` passes the folder beside the program when it holds `espeak-ng-data`.
 - Milestone 2 (2026-12-15): `voigic install <kokoro|onnxruntime|espeak-ng|all> [--yes] [--from <folder>] [--plan] [--json]` and `voigic doctor [--speak] [--json]`. Core slices `runtime_install` (pins, consent, curl download with progress and stop, sha256, zip and MSI extraction, `~/.voigic/runtimes`) and `doctor` (one search order for every runtime, report, device check with a silence policy). `speak` uses the same search. Verified on Windows 11 x64: the three runtimes installed from the official addresses, `doctor --speak` passed (1.37 s of audio, peak 0.72), and the golden tests are bit-identical with the downloaded ONNX Runtime and espeak-ng.
 
+- Milestone 3 (2026-12-15): the desktop window. Front end with `@verogic/react` 0.22 (`data-product="voigic"`, desk density): first-start wizard (Stepper: what voigic needs, install with progress and stop, device check that plays the sentence), voice designer (SplitView with the 54 voices, filter, weight sliders, Inspector with Voice, Compare A/B and Recipe tabs, Surprise me, open and save recipes, drop a recipe file), status bar and toasts. Rust side: commands for the report, install with progress events, the device check, the engine and speech as WAV bytes, recipe files. Native menu (File, Edit, View, Help with About and Licences). Hardening as in daygic: no browser keys (reload, print, find, zoom, devtools in release), no default context menu, a cut/copy/paste menu in text fields, external links to the system browser, a dropped file never navigates, text selection only in fields, strict CSP, two dialog permissions. NSIS installer (current user, MIT licence page): `voigic_0.0.0_x64-setup.exe`, 2.83 MiB.
+- Verified: lint, types and 23 Jest tests; the whole flow in a browser with the stand-in core (`src/testing`); the release `voigic.exe` opens its window. Not verified by hand: the native window with real speech and the installer run.
+
 ## Remaining
 
-- Milestone 3 (voice designer and first-start wizard) is next.
+- Milestone 4 (narration) is next.
 - GitHub: `verogic/voigic` exists and holds 7d342b9. Later commits are local: this session's `git push` was refused by the permission check, so the founder pushes.
-- Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). Until an npm release knows voigic, the window uses `data-hue="pink"`.
-- The Jest projects run with `--passWithNoTests`: `libs/recipe-format` holds types and a schema only, and the desktop app has no screen yet.
-- The window was built but not opened (`npm run tauri dev`).
+- Logo (2026-12-15): `assets/brand` holds the symbol and the wordmark; the app icons and the favicon come from the symbol. The colour is `#dd3c92`, the family hue `pink`. Follow-up for the user: voigic in the design system (`@verogic/react` product and `ProductLogo`, the talogic repository). `@verogic/react` 0.22 knows voigic, and the window uses it.
+- `libs/recipe-format` runs Jest with `--passWithNoTests`: it holds types and a schema only.
 
 ## Decisions
 
@@ -46,3 +48,7 @@ Last update: 2026-12-15 (milestone 2). The plan is the founder's `apps/voigic/de
 - Search order for every runtime: named, environment variable, `~/.voigic/runtimes`, then the computer's own copy.
 - The device check counts audio as silent when its peak is under 0.001 or a sample is not a number.
 - The golden tests are `#[ignore]` (they need the 325 MB model); CI runs the unit tests only.
+- The window keeps the Rust engine loaded after the first use (`Engine`), and resets it after an install.
+- In a plain browser during development, the front end uses a stand-in core with a tone, so the screens can be checked without Tauri. A release build refuses it.
+- The installer installs for the current user only, with no administrator rights, like the runtimes.
+- The window program is `voigic.exe` (`mainBinaryName`), the same name as the CLI. They live in different folders.

@@ -1,0 +1,60 @@
+import { describe, expect, it } from '@jest/globals'
+
+import { blendEntries, blendShares, designFromRecipe, recipeFileName, recipeFromDesign, withWeight } from './voice-blend.algorithm'
+
+describe('blendEntries', () => {
+  it('keeps voices above 0, the heaviest first', () => {
+    expect(blendEntries({ af_heart: 0.2, bf_emma: 0.8, am_adam: 0 })).toEqual([
+      { voice: 'bf_emma', weight: 0.8 },
+      { voice: 'af_heart', weight: 0.2 },
+    ])
+  })
+})
+
+describe('blendShares', () => {
+  it('normalises to percent that add up to 100', () => {
+    expect(blendShares({ a: 1, b: 1, c: 1 })).toEqual({ a: 34, b: 33, c: 33 })
+    expect(blendShares({ bf_emma: 0.8, af_heart: 0.2 })).toEqual({ bf_emma: 80, af_heart: 20 })
+    expect(blendShares({ x: 0.3 })).toEqual({ x: 100 })
+    expect(blendShares({})).toEqual({})
+  })
+})
+
+describe('withWeight', () => {
+  it('sets, clamps and removes weights', () => {
+    expect(withWeight({}, 'a', 0.5)).toEqual({ a: 0.5 })
+    expect(withWeight({ a: 0.5 }, 'a', 2)).toEqual({ a: 1 })
+    expect(withWeight({ a: 0.5, b: 0.1 }, 'a', 0)).toEqual({ b: 0.1 })
+  })
+})
+
+describe('recipeFromDesign', () => {
+  const sha = 'a'.repeat(64)
+
+  it('makes a recipe that round-trips', () => {
+    const design = { name: ' verogic narrator ', blend: { bf_emma: 0.8, af_heart: 0.2 }, language: 'en-gb' as const, speed: 1 }
+    const recipe = recipeFromDesign(design, sha)
+    expect(recipe).toEqual({
+      format:         'voigic.voice/1',
+      name:           'verogic narrator',
+      engine:         { id: 'kokoro', version: '1.0', modelSha256: sha },
+      blend:          [{ voice: 'bf_emma', weight: 0.8 }, { voice: 'af_heart', weight: 0.2 }],
+      language:       'en-gb',
+      speed:          1,
+      pitchSemitones: 0,
+    })
+    expect(designFromRecipe(recipe)).toEqual({ ...design, name: 'verogic narrator' })
+  })
+
+  it('keeps the speed in range and refuses an empty blend', () => {
+    expect(recipeFromDesign({ name: '', blend: { a: 1 }, language: 'en-us', speed: 3 }, sha)).toMatchObject({ name: 'untitled voice', speed: 2 })
+    expect(() => recipeFromDesign({ name: 'x', blend: {}, language: 'en-us', speed: 1 }, sha)).toThrow('no voice')
+  })
+})
+
+describe('recipeFileName', () => {
+  it('makes a safe file name', () => {
+    expect(recipeFileName('verogic Narrator!')).toBe('verogic-narrator.json')
+    expect(recipeFileName('  ')).toBe('voice.json')
+  })
+})

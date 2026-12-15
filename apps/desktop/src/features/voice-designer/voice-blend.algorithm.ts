@@ -1,0 +1,119 @@
+import { VOICE_RECIPE_FORMAT, type BlendEntry, type VoiceLanguage, type VoiceRecipe } from '@voigic/recipe-format'
+
+/** The weight of each voice, from 0 (not in the blend) to 1. */
+export type VoiceBlend = Readonly<Record<string, number>>
+
+/** Everything the designer needs to make a recipe. */
+export interface DesignedVoice {
+  name:     string
+  blend:    VoiceBlend
+  language: VoiceLanguage
+  speed:    number
+}
+
+/** The slowest and fastest speeds of a recipe. */
+export const SPEED_RANGE = { min: 0.5, max: 2 } as const
+
+/**
+ * The voices in the blend, the heaviest first, with weights rounded to 3 decimals.
+ *
+ * @param blend - The weights.
+ * @returns One entry for each voice with a weight above 0.
+ */
+export function blendEntries (blend: VoiceBlend): BlendEntry[] {
+  return Object.entries(blend)
+    .filter(([, weight]) => weight > 0)
+    .sort(([a, wa], [b, wb]) => wb - wa || a.localeCompare(b))
+    .map(([voice, weight]) => ({ voice, weight: Math.round(weight * 1000) / 1000 }))
+}
+
+/**
+ * The share of each voice in whole percent, as voigic normalises the weights to a sum of 1. The
+ * shares add up to 100 (largest remainder).
+ *
+ * @param blend - The weights.
+ * @returns The percent of each voice in the blend.
+ */
+export function blendShares (blend: VoiceBlend): Record<string, number> {
+  const entries = blendEntries(blend)
+  const total = entries.reduce((sum, entry) => sum + entry.weight, 0)
+  if (total === 0) return {}
+  const exact = entries.map((entry) => ({ voice: entry.voice, value: entry.weight / total * 100 }))
+  const shares = Object.fromEntries(exact.map((entry) => [entry.voice, Math.floor(entry.value)]))
+  let left = 100 - Object.values(shares).reduce((sum, share) => sum + share, 0)
+  const byRemainder = [...exact].sort((a, b) => (b.value % 1) - (a.value % 1))
+  for (const entry of byRemainder) {
+    if (left === 0) break
+    shares[entry.voice] += 1
+    left -= 1
+  }
+
+  return shares
+}
+
+/**
+ * Sets the weight of one voice.
+ *
+ * @param blend - The weights.
+ * @param voice - The voice.
+ * @param weight - The new weight, from 0 to 1. 0 takes the voice out.
+ * @returns The new weights.
+ */
+export function withWeight (blend: VoiceBlend, voice: string, weight: number): VoiceBlend {
+  const next = { ...blend }
+  const clamped = Math.min(1, Math.max(0, weight))
+  if (clamped === 0) delete next[voice]
+  else next[voice] = clamped
+
+  return next
+}
+
+/**
+ * Makes a voice recipe from the designer's state.
+ *
+ * @param voice - The designed voice.
+ * @param modelSha256 - The sha256 of the engine's model file.
+ * @returns The recipe.
+ * @throws When the blend is empty.
+ */
+export function recipeFromDesign (voice: DesignedVoice, modelSha256: string): VoiceRecipe {
+  const blend = blendEntries(voice.blend)
+  if (blend.length === 0) throw new Error('the blend has no voice')
+
+  return {
+    format:         VOICE_RECIPE_FORMAT,
+    name:           voice.name.trim() === '' ? 'untitled voice' : voice.name.trim(),
+    engine:         { id: 'kokoro', version: '1.0', modelSha256 },
+    blend,
+    language:       voice.language,
+    speed:          Math.round(Math.min(SPEED_RANGE.max, Math.max(SPEED_RANGE.min, voice.speed)) * 100) / 100,
+    pitchSemitones: 0,
+  }
+}
+
+/**
+ * Reads the designer's state from a recipe.
+ *
+ * @param recipe - The recipe.
+ * @returns The designed voice.
+ */
+export function designFromRecipe (recipe: VoiceRecipe): DesignedVoice {
+  return {
+    name:     recipe.name,
+    blend:    Object.fromEntries(recipe.blend.map((entry) => [entry.voice, entry.weight])),
+    language: recipe.language,
+    speed:    recipe.speed,
+  }
+}
+
+/**
+ * A file name for a recipe, from its name.
+ *
+ * @param name - The recipe's name.
+ * @returns A name such as `verogic-narrator.json`.
+ */
+export function recipeFileName (name: string): string {
+  const slug = name.toLowerCase().normalize('NFKD').replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-|-$/g, '')
+
+  return `${slug === '' ? 'voice' : slug}.json`
+}

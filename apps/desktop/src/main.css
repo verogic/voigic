@@ -2,3 +2,27 @@
 @import "@verogic/react/tokens.css";
 @import "@verogic/react/fonts.css";
 @source "../../../node_modules/@verogic/react";
+
+/*
+ * A desktop window, not a page: text is not selectable, except in fields and in elements marked
+ * `.selectable` (paths, the sha256, the recipe JSON). The window never scrolls as a whole.
+ */
+html, body, #app {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable="true"], .selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Native scroll bars and form controls follow the theme. */
+html.dark {
+  color-scheme: dark;
+}

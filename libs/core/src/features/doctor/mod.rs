@@ -8,7 +8,9 @@ mod doctor_report_contract;
 mod locate_runtimes_use_case;
 mod silence_policy;
 
-pub use device_check_use_case::{device_check, DEVICE_CHECK_SENTENCE, DEVICE_CHECK_VOICE};
+pub use device_check_use_case::{
+    check_speaker, device_check, DEVICE_CHECK_SENTENCE, DEVICE_CHECK_VOICE,
+};
 pub use doctor_error::DoctorError;
 pub use doctor_report_contract::{DeviceCheck, DoctorReport, Origin, RuntimeStatus};
 pub use locate_runtimes_use_case::{

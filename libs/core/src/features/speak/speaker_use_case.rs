@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::features::voice_blend::{blend_recipe, VoicePack, VoiceTable};
-use crate::features::voice_recipe::VoiceRecipe;
+use crate::features::voice_recipe::{Language, VoiceRecipe};
 use crate::integrations::espeak_ng::EspeakNg;
 use crate::integrations::onnx_runtime::KokoroModel;
 
@@ -98,6 +98,49 @@ impl Speaker {
     /// Returns [`SpeakError`] when the model is not the recipe's, a voice is missing, espeak-ng
     /// fails, the block is too long or the model fails.
     pub fn speak(&mut self, text: &str, recipe: &VoiceRecipe) -> Result<Speech, SpeakError> {
+        let phonemes = self.phonemize(text, recipe.language)?;
+        self.speak_recipe_phonemes(&phonemes, recipe)
+    }
+
+    /// Turns text into Kokoro phonemes with espeak-ng, as [`Speaker::speak`] does.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: the text.
+    /// - `language`: the pronunciation.
+    ///
+    /// # Returns
+    ///
+    /// The phonemes.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SpeakError::Phonemes`] when espeak-ng fails.
+    pub fn phonemize(&self, text: &str, language: Language) -> Result<String, SpeakError> {
+        phonemize(&self.espeak, text, language).map_err(|e| SpeakError::Phonemes(e.to_string()))
+    }
+
+    /// Speaks phonemes with a recipe: its blend, its speed and the silence trim. Narration uses
+    /// it to mix espeak-ng's phonemes with the IPA of a pronunciation list.
+    ///
+    /// # Parameters
+    ///
+    /// - `phonemes`: the phonemes, at most [`MAX_PHONEMES`] characters.
+    /// - `recipe`: a valid recipe.
+    ///
+    /// # Returns
+    ///
+    /// The speech.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SpeakError`] when the model is not the recipe's, a voice is missing, the
+    /// phonemes are too long or the model fails.
+    pub fn speak_recipe_phonemes(
+        &mut self,
+        phonemes: &str,
+        recipe: &VoiceRecipe,
+    ) -> Result<Speech, SpeakError> {
         if recipe.engine.model_sha256 != self.model_sha256 {
             return Err(SpeakError::ModelMismatch {
                 expected: recipe.engine.model_sha256.clone(),
@@ -105,9 +148,7 @@ impl Speaker {
             });
         }
         let voice = blend_recipe(&self.voices, recipe)?;
-        let phonemes = phonemize(&self.espeak, text, recipe.language)
-            .map_err(|e| SpeakError::Phonemes(e.to_string()))?;
-        self.speak_phonemes(&phonemes, &voice, recipe.speed as f32, true)
+        self.speak_phonemes(phonemes, &voice, recipe.speed as f32, true)
     }
 
     /// Speaks phonemes with a voice table.
