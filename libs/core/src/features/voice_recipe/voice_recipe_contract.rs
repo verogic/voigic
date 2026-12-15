@@ -190,6 +190,18 @@ pub enum Language {
     /// Brazilian Portuguese.
     #[serde(rename = "pt-br")]
     BrazilianPortuguese,
+    /// Spanish.
+    #[serde(rename = "es")]
+    Spanish,
+    /// French.
+    #[serde(rename = "fr-fr")]
+    French,
+    /// Italian.
+    #[serde(rename = "it")]
+    Italian,
+    /// Hindi.
+    #[serde(rename = "hi")]
+    Hindi,
 }
 
 impl Language {
@@ -197,12 +209,16 @@ impl Language {
     ///
     /// # Returns
     ///
-    /// `en-gb`, `en-us` or `pt-br`.
+    /// `en-gb`, `en-us`, `pt-br`, `es`, `fr-fr`, `it` or `hi`.
     pub fn code(self) -> &'static str {
         match self {
             Language::BritishEnglish => "en-gb",
             Language::AmericanEnglish => "en-us",
             Language::BrazilianPortuguese => "pt-br",
+            Language::Spanish => "es",
+            Language::French => "fr-fr",
+            Language::Italian => "it",
+            Language::Hindi => "hi",
         }
     }
 }

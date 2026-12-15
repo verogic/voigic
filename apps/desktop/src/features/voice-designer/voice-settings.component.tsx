@@ -1,5 +1,5 @@
 import type { VoiceLanguage } from '@voigic/recipe-format'
-import { Button, Code, Field, Inspector, SegmentedControl, SegmentedControlItem, Slider, Text, Textarea } from '@verogic/react'
+import { Button, Code, Combobox, Field, Inspector, Slider, Text, Textarea } from '@verogic/react'
 import { Play, Square } from 'lucide-react'
 import { useMemo, type JSX } from 'react'
 
@@ -8,7 +8,7 @@ import { CompareSlots } from './compare-slots.component'
 import { TransformersPanel } from './transformers'
 import { blendEntries, blendShares, SPEED_RANGE } from './voice-blend.algorithm'
 import { describeVoice } from './voice-catalogue.algorithm'
-import { ACCENT_NAMES, GENDER_NAMES, LANGUAGE_NAMES, LANGUAGE_SHORT_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
+import { ACCENT_NAMES, GENDER_NAMES, LANGUAGE_NAMES, VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
 import type { VoiceDesigner } from './voice-designer.hook'
 
 /** Props of {@link VoiceSettings}. */
@@ -17,7 +17,7 @@ export interface VoiceSettingsProps {
   engine:   EngineInfo | null
 }
 
-const LANGUAGES: readonly VoiceLanguage[] = ['en-gb', 'en-us', 'pt-br']
+const LANGUAGE_OPTIONS = (Object.keys(LANGUAGE_NAMES) as VoiceLanguage[]).map((language) => ({ value: language, label: LANGUAGE_NAMES[language] }))
 
 /**
  * The detail pane of the designer: the pronunciation, the speed and the blend, the transformers, the A/B comparison
@@ -41,11 +41,11 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
   const voiceTab = (
     <div className='flex flex-col gap-5'>
       <Field label={CONTENT.languageLabel}>
-        <SegmentedControl fitted value={voice.language} onValueChange={(value) => { designer.setLanguage(value as VoiceLanguage) }}>
-          {LANGUAGES.map((language) => (
-            <SegmentedControlItem key={language} value={language}>{LANGUAGE_SHORT_NAMES[language]}</SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        <Combobox
+          options={LANGUAGE_OPTIONS}
+          value={LANGUAGE_OPTIONS.find((option) => option.value === voice.language) ?? null}
+          onValueChange={(option) => { if (option !== null) designer.setLanguage(option.value as VoiceLanguage) }}
+        />
       </Field>
       <Field label={CONTENT.speedLabel}>
         <Slider

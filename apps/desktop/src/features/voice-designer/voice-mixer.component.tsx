@@ -1,3 +1,4 @@
+import type { VoiceLanguage } from '@voigic/recipe-format'
 import { Badge, Button, EmptyState, SegmentedControl, SegmentedControlItem, Slider, Text } from '@verogic/react'
 import { AudioLines, Shuffle } from 'lucide-react'
 import { useMemo, useState, type JSX } from 'react'
@@ -12,6 +13,8 @@ export interface VoiceMixerProps {
   voices:      readonly VoiceInfo[]
   /** The weights. */
   blend:       VoiceBlend
+  /** The pronunciation of the voice: the filter shows the voices made for it. */
+  language:    VoiceLanguage
   /** Called when the user moves a slider. */
   onWeight:    (voice: string, weight: number) => void
   /** Whether Surprise me can pick voices: the engine must be ready. */
@@ -27,14 +30,14 @@ export interface VoiceMixerProps {
  * @param props - The voices, the weights and the change handler.
  * @returns The list pane.
  */
-export function VoiceMixer ({ voices, blend, onWeight, canSurprise, onSurprise }: VoiceMixerProps): JSX.Element {
-  const [filter, setFilter] = useState<'blend' | 'en-gb' | 'en-us' | 'pt-br' | 'all'>('blend')
+export function VoiceMixer ({ voices, blend, language, onWeight, canSurprise, onSurprise }: VoiceMixerProps): JSX.Element {
+  const [filter, setFilter] = useState<'blend' | 'language' | 'all'>('blend')
   const shares = useMemo(() => blendShares(blend), [blend])
   const shown = voices.filter((voice) => {
     if (filter === 'blend') return (blend[voice.id] ?? 0) > 0
     if (filter === 'all') return true
 
-    return voice.language === filter
+    return voice.language === language
   })
 
   return (
@@ -47,9 +50,7 @@ export function VoiceMixer ({ voices, blend, onWeight, canSurprise, onSurprise }
           onValueChange={(value) => { setFilter(value as typeof filter) }}
         >
           <SegmentedControlItem value='blend'>{CONTENT.filterBlend}</SegmentedControlItem>
-          <SegmentedControlItem value='en-gb'>{LANGUAGE_SHORT_NAMES['en-gb']}</SegmentedControlItem>
-          <SegmentedControlItem value='en-us'>{LANGUAGE_SHORT_NAMES['en-us']}</SegmentedControlItem>
-          <SegmentedControlItem value='pt-br'>{LANGUAGE_SHORT_NAMES['pt-br']}</SegmentedControlItem>
+          <SegmentedControlItem value='language'>{LANGUAGE_SHORT_NAMES[language]}</SegmentedControlItem>
           <SegmentedControlItem value='all'>{CONTENT.filterAll}</SegmentedControlItem>
         </SegmentedControl>
       </div>

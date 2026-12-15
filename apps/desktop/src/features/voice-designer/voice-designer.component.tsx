@@ -38,6 +38,7 @@ export function VoiceDesigner ({ designer, engine }: VoiceDesignerProps): JSX.El
           <VoiceMixer
             voices={voices}
             blend={designer.voice.blend}
+            language={designer.voice.language}
             canSurprise={engine !== null}
             onWeight={designer.setWeight}
             onSurprise={designer.surprise}

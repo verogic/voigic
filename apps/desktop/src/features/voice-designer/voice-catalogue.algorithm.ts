@@ -11,17 +11,17 @@ export interface VoiceInfo {
   name:     string
   /** The accent code. */
   accent:   VoiceAccent | null
-  /** The pronunciation of version 1 that the voice was made for, or `null` for the others. */
+  /** The pronunciation that the voice was made for, or `null` when voigic does not speak its accent. */
   language: VoiceLanguage | null
   /** `female`, `male`, or `null` when the name does not say. */
   gender:   'female' | 'male' | null
 }
 
-/** The pronunciation of version 1 for each accent that has one. */
-const LANGUAGE_OF: Partial<Record<VoiceAccent, VoiceLanguage>> = { a: 'en-us', b: 'en-gb', p: 'pt-br' }
+/** The pronunciation for each accent that voigic speaks. */
+const LANGUAGE_OF: Partial<Record<VoiceAccent, VoiceLanguage>> = { a: 'en-us', b: 'en-gb', p: 'pt-br', e: 'es', f: 'fr-fr', i: 'it', h: 'hi' }
 
-/** The order of the accents in lists: the version 1 languages first. */
-const ACCENT_ORDER: readonly string[] = ['b', 'a', 'p', 'e', 'f', 'h', 'i', 'j', 'z']
+/** The order of the accents in lists: the languages that voigic speaks first. */
+const ACCENT_ORDER: readonly string[] = ['b', 'a', 'p', 'e', 'f', 'i', 'h', 'j', 'z']
 
 /**
  * Describes a Kokoro voice from its name: `<accent><gender>_<name>`.
@@ -45,8 +45,8 @@ export function describeVoice (id: string): VoiceInfo {
 }
 
 /**
- * Describes every voice and sorts them: British, American and Brazilian Portuguese first, then
- * the other accents, each by name.
+ * Describes every voice and sorts them: the accents that voigic speaks first, then the others,
+ * each by name.
  *
  * @param ids - The voice names of the voices file.
  * @returns The voices, sorted.

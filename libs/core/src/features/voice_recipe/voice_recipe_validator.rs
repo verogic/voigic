@@ -168,7 +168,7 @@ mod tests {
             ("af_heart", "bf_emma"),
             ("\"speed\": 1.0", "\"speed\": 2.5"),
             ("\"pitchSemitones\": 0", "\"pitchSemitones\": 2"),
-            ("\"en-gb\"", "\"fr-fr\""),
+            ("\"en-gb\"", "\"de-de\""),
             ("\"speed\": 1.0,", "\"speed\": 1.0, \"transformers\": {},"),
         ] {
             assert!(

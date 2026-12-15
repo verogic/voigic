@@ -47,11 +47,15 @@ export const VOICE_DESIGNER_CONTENT = {
   needBlend:       'Add a voice to the blend first.',
 } as const
 
-/** The names of the pronunciations of version 1. */
+/** The names of the pronunciations that voigic speaks. */
 export const LANGUAGE_NAMES: Record<VoiceLanguage, string> = {
   'en-gb': 'British English',
   'en-us': 'American English',
   'pt-br': 'Brazilian Portuguese',
+  'es':    'Spanish',
+  'fr-fr': 'French',
+  'it':    'Italian',
+  'hi':    'Hindi',
 }
 
 /** The short names of the pronunciations, for segmented controls. */
@@ -59,6 +63,10 @@ export const LANGUAGE_SHORT_NAMES: Record<VoiceLanguage, string> = {
   'en-gb': 'British',
   'en-us': 'American',
   'pt-br': 'Portuguese',
+  'es':    'Spanish',
+  'fr-fr': 'French',
+  'it':    'Italian',
+  'hi':    'Hindi',
 }
 
 /** The names of the accents of Kokoro's voices. */
