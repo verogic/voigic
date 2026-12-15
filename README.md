@@ -4,7 +4,7 @@ Give your videos a consistent, original voice, without cloning anyone.
 
 voigic is a free, open-source desktop app. It designs an original synthetic voice as a blend of the voices that Kokoro v1.0 already has, saves it as a small JSON voice recipe, and narrates scripts with captions. The voice belongs to no real person.
 
-**Status: milestone 0 (workspace).** The repository, the slices and the decisions exist. Nothing speaks yet. See [PROGRESS.md](PROGRESS.md).
+**Status: milestone 1 (speak from the command line).** `voigic speak` turns text into a WAV file with a voice recipe, and gives the same samples as kokoro-onnx for the same blend. There are no installs and no window yet. See [PROGRESS.md](PROGRESS.md).
 
 ## Layout
 
@@ -41,8 +41,21 @@ You need Node 24, Rust 1.99.1 (`rust-toolchain.toml`) and [smith](https://github
 npm install
 smith verify                         lint, typecheck, tests and build of every project
 cd apps/desktop && npm run tauri dev the window
-cargo run -p voigic                  the command line
+cargo run -p voigic -- speak ...     the command line
+cargo test -p voigic-core --test golden_speech_test -- --ignored   the comparison with kokoro-onnx (needs the model)
 ```
+
+## Speak
+
+You need the Kokoro v1.0 files (`kokoro-v1.0.onnx`, `voices-v1.0.bin`), an ONNX Runtime library and espeak-ng. [docs/installing.md](docs/installing.md) says where voigic looks for them.
+
+```
+voigic speak --recipe docs/examples/verogic-narrator.json "Give your videos a consistent, original voice."
+voigic speak --recipe r.json --out intro.wav --json "Text"    one JSON object: ok, file, seconds, sampleRate, samples, phonemes
+echo Text | voigic speak --recipe r.json -                       the text from standard input
+```
+
+The output is a mono 16-bit PCM WAV file at 24 kHz. One block is at most 510 phonemes, about 3 or 4 sentences. A recipe is a small JSON file (`voigic.voice/1`); `libs/recipe-format` has its TypeScript types and JSON schema.
 
 ## Decisions
 

@@ -1,0 +1,16 @@
+{
+  "format": "voigic.voice/1",
+  "name": "verogic narrator",
+  "engine": {
+    "id": "kokoro",
+    "version": "1.0",
+    "modelSha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"
+  },
+  "blend": [
+    { "voice": "bf_emma", "weight": 0.8 },
+    { "voice": "af_heart", "weight": 0.2 }
+  ],
+  "language": "en-gb",
+  "speed": 1.0,
+  "pitchSemitones": 0
+}

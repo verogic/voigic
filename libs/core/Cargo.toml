@@ -10,3 +10,11 @@ publish = false
 kind = "lib"
 
 [dependencies]
+# ONNX Runtime is loaded at run time from a library file (load-dynamic): nothing is downloaded
+# at build time, and the same onnxruntime.dll that kokoro-onnx uses gives the same numbers.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }

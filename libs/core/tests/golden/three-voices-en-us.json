@@ -1,0 +1,38 @@
+{
+  "recipe": {
+    "format": "voigic.voice/1",
+    "name": "three-voices-en-us",
+    "engine": {
+      "id": "kokoro",
+      "version": "1.0",
+      "modelSha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"
+    },
+    "blend": [
+      {
+        "voice": "am_michael",
+        "weight": 3.0
+      },
+      {
+        "voice": "bm_george",
+        "weight": 2.0
+      },
+      {
+        "voice": "af_bella",
+        "weight": 1.0
+      }
+    ],
+    "language": "en-us",
+    "speed": 1.2,
+    "pitchSemitones": 0
+  },
+  "text": "He said \"yes\" twice: at 3.5 seconds, then (quietly) again!",
+  "phonemes": "hiː sˈɛd \"jˈɛs\" twˈaɪs: æt θɹˈiː pɔɪnt fˈaɪv sˈɛkəndz, ðˈɛn (kwˈaɪətli) ɐɡˈɛn!",
+  "samples": 94720,
+  "versions": {
+    "kokoro-onnx": "0.6.1",
+    "phonemizer": "3.6.0",
+    "onnxruntime": "1.32.0",
+    "espeakng-loader": "0.2.4",
+    "numpy": "2.5.5"
+  }
+}

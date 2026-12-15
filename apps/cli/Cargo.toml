@@ -10,4 +10,5 @@ publish = false
 kind = "app"
 
 [dependencies]
+serde_json = "1"
 voigic-core = { path = "../../libs/core" }

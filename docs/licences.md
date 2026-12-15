@@ -8,14 +8,91 @@ Written 2026-12-15. This page records **what voigic uses and under which licence
 |---|---|---|
 | voigic code | shipped | MIT (`LICENSE`, ADR 0003, proposed) |
 | Tauri 2 and its crates | linked into the desktop app | permissive (MIT OR Apache-2.0); list them when the first release is built |
-| ONNX Runtime (through the `ort` crate) | shipped inside the app, from milestone 1 | MIT |
+| ONNX Runtime | a library file loaded at run time through the `ort` crate (ADR 0008); not yet packaged | MIT |
 | Kokoro v1.0 model and voices | **not packaged**: downloaded on first use from the official release, pinned by sha256, with consent | Apache-2.0 |
 | **espeak-ng** | **not packaged and never linked**: downloaded by the user with consent from the official GitHub release, and run as a separate program (ADR 0007) | GPL-3.0; nothing of it is linked or shipped, so its licence does not reach voigic |
 | **FFmpeg** | **not installed by voigic**: the app finds it or shows the install command, and runs it as a separate program for MP3 | LGPL or GPL, by build; the user's build decides |
 
 ## The crates and packages
 
-Milestone 0 has no dependencies in `libs/core` and `apps/cli`. The desktop app has Tauri, React and `@verogic/react` (MIT). When milestone 1 adds the first crates, copy loomgic's `tools/list_licences.py` and put its tables here.
+Regenerate with `python tools/list_licences.py .` (copied from loomgic; it reads what each package says, not licence texts). The table lists what `libs/core` and `apps/cli` link. The desktop app adds Tauri, React and `@verogic/react` (MIT).
+
+### Rust crates
+
+- 34 x MIT OR Apache-2.0
+- 6 x Apache-2.0 OR MIT
+- 6 x MIT
+- 3 x MIT/Apache-2.0
+- 1 x 0BSD OR MIT OR Apache-2.0
+- 1 x ISC
+- 1 x Unlicense OR MIT
+- 1 x MIT OR Zlib OR Apache-2.0
+- 1 x (MIT OR Apache-2.0) AND Unicode-3.0
+- 1 x Apache-2.0
+
+| Package | Version | Licence |
+|---|---|---|
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
+| arbitrary | 1.5.0 | MIT OR Apache-2.0 |
+| autocfg | 1.5.2 | Apache-2.0 OR MIT |
+| block-buffer | 0.10.4 | MIT OR Apache-2.0 |
+| bumpalo | 3.20.4 | MIT OR Apache-2.0 |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 |
+| cpufeatures | 0.2.17 | MIT OR Apache-2.0 |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 |
+| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 |
+| crypto-common | 0.1.7 | MIT OR Apache-2.0 |
+| derive_arbitrary | 1.5.0 | MIT OR Apache-2.0 |
+| digest | 0.10.7 | MIT OR Apache-2.0 |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 |
+| generic-array | 0.14.7 | MIT |
+| hashbrown | 0.17.2 | MIT OR Apache-2.0 |
+| indexmap | 2.15.0 | Apache-2.0 OR MIT |
+| itoa | 1.0.19 | MIT OR Apache-2.0 |
+| libc | 0.2.191 | MIT OR Apache-2.0 |
+| libloading | 0.9.1 | ISC |
+| log | 0.4.35 | MIT OR Apache-2.0 |
+| matrixmultiply | 0.3.11 | MIT/Apache-2.0 |
+| memchr | 2.8.4 | Unlicense OR MIT |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
+| ndarray | 0.17.2 | MIT OR Apache-2.0 |
+| num-complex | 0.4.6 | MIT OR Apache-2.0 |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 |
+| ort | 2.0.0-rc.15 | MIT OR Apache-2.0 |
+| ort-sys | 2.0.0-rc.15 | MIT OR Apache-2.0 |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT |
+| portable-atomic | 1.15.0 | Apache-2.0 OR MIT |
+| portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT |
+| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 |
+| quote | 1.0.47 | MIT OR Apache-2.0 |
+| rawpointer | 0.2.1 | MIT/Apache-2.0 |
+| serde | 1.0.230 | MIT OR Apache-2.0 |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
+| sha2 | 0.10.9 | MIT OR Apache-2.0 |
+| simd-adler32 | 0.3.10 | MIT |
+| smallvec | 1.16.6 | MIT OR Apache-2.0 |
+| syn | 3.0.10 | MIT OR Apache-2.0 |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 |
+| thiserror-impl | 2.0.21 | MIT OR Apache-2.0 |
+| tracing | 0.1.45 | MIT |
+| tracing-core | 0.1.37 | MIT |
+| typenum | 1.20.1 | MIT OR Apache-2.0 |
+| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| version_check | 0.9.5 | MIT/Apache-2.0 |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 |
+| zip | 2.6.1 | MIT |
+| zmij | 1.0.23 | MIT |
+| zopfli | 0.8.4 | Apache-2.0 |
+
+### Data inside voigic
+
+- `libs/core/src/features/speak/kokoro_vocabulary.json`: the phoneme vocabulary of Kokoro v1.0 (the `vocab` of its `config.json`), copied from kokoro-onnx 0.6.1 (MIT). Kokoro itself is Apache-2.0.
+- `libs/core/src/features/speak/trim_silence_algorithm.rs` follows librosa's `effects.trim` (ISC), as kokoro-onnx's `trim.py` does.
+- `libs/core/src/features/speak/punctuation_chunks_algorithm.rs` follows the punctuation rules of phonemizer 3.6 (GPL-3.0). It is a new implementation of the behaviour in Rust, with no code copied. Confirm this reading with the espeak-ng question below.
 
 ## Models
 
@@ -41,3 +118,4 @@ These need a person with the right to decide:
 1. A lawyer must confirm the separate-program reading of the GPL for espeak-ng before a wide release (milestone 6).
 2. Whether a shipped binary needs a third-party notices file, and its content.
 3. The final choice of MIT for the voigic code (ADR 0003 is proposed).
+4. Whether reimplementing phonemizer's punctuation behaviour (GPL-3.0) in new Rust code keeps voigic free of the GPL. No code was copied; the rules were read and written again.

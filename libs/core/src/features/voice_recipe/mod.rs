@@ -1,3 +1,18 @@
-//! Reads, validates, saves and normalises a voice recipe (`voigic.voice/1`).
+//! Reads, validates and normalises a voice recipe (`voigic.voice/1`).
 //!
-//! Milestone 1 adds the behaviour.
+//! Saving a recipe comes with the voice designer (milestone 3).
+
+mod normalise_blend_algorithm;
+mod read_voice_recipe_use_case;
+mod voice_recipe_contract;
+mod voice_recipe_error;
+mod voice_recipe_validator;
+
+pub use normalise_blend_algorithm::normalise_blend;
+pub use read_voice_recipe_use_case::{parse_voice_recipe, read_voice_recipe};
+pub use voice_recipe_contract::{
+    BlendEntry, EngineRef, Language, VoiceRecipe, KOKORO_ENGINE_ID, KOKORO_ENGINE_VERSION,
+    VOICE_RECIPE_FORMAT,
+};
+pub use voice_recipe_error::VoiceRecipeError;
+pub use voice_recipe_validator::validate_voice_recipe;
