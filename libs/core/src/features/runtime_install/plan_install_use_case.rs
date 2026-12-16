@@ -64,6 +64,10 @@ pub fn installable_runtimes() -> Vec<String> {
     parse().runtimes.keys().cloned().collect()
 }
 
+/// The runtimes that `all` leaves out: the experimental Parler-TTS engine (a 3.5 GB download)
+/// and the DirectML build of ONNX Runtime that runs it on the graphics card.
+pub const EXPERIMENTAL_RUNTIMES: [&str; 2] = ["onnxruntime-directml", "parler-tts"];
+
 fn parse() -> Downloads {
     serde_json::from_str(DOWNLOADS).expect("runtime_downloads.json is part of the program")
 }
@@ -157,10 +161,24 @@ mod tests {
     fn every_runtime_has_a_pinned_download_on_windows() {
         assert_eq!(
             installable_runtimes(),
-            ["espeak-ng", "japanese-dictionary", "kokoro", "onnxruntime"]
+            [
+                "espeak-ng",
+                "japanese-dictionary",
+                "kokoro",
+                "onnxruntime",
+                "onnxruntime-directml",
+                "parler-tts"
+            ]
         );
+        // The DirectML build is pinned for x64 Windows only.
+        assert!(plan_install("onnxruntime-directml", "windows-aarch64", Path::new("h")).is_err());
         for runtime in installable_runtimes() {
-            for platform in ["windows-x86_64", "windows-aarch64"] {
+            let platforms: &[&str] = if runtime == "onnxruntime-directml" {
+                &["windows-x86_64"]
+            } else {
+                &["windows-x86_64", "windows-aarch64"]
+            };
+            for &platform in platforms {
                 let plan = plan_install(&runtime, platform, Path::new("home")).unwrap();
                 assert!(!plan.files.is_empty());
                 for file in &plan.files {

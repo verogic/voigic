@@ -180,6 +180,62 @@
           }
         ]
       }
+    },
+    "parler-tts": {
+      "title": "Parler-TTS mini v1 (experimental), built from the official model",
+      "version": "mini-1",
+      "licence": {
+        "id": "Apache-2.0",
+        "url": "https://huggingface.co/parler-tts/parler-tts-mini-v1",
+        "requiresAcceptance": false
+      },
+      "source": "https://huggingface.co/parler-tts/parler-tts-mini-v1/tree/0392b9451a601e528fd863bbb0598431fee810d9",
+      "program": "manifest.json",
+      "otherCommands": [],
+      "downloads": {
+        "any": [
+          {
+            "url": "https://huggingface.co/parler-tts/parler-tts-mini-v1/resolve/0392b9451a601e528fd863bbb0598431fee810d9/model.safetensors",
+            "sha256": "bc430eb6752b96ffb3f67036d1a6e207fbd031575a775716ffa64ef1eeb03692",
+            "sizeBytes": 3511490560,
+            "archive": "file"
+          },
+          {
+            "url": "https://huggingface.co/parler-tts/parler-tts-mini-v1/resolve/0392b9451a601e528fd863bbb0598431fee810d9/tokenizer.json",
+            "sha256": "4d4b21a8cc7c0407dafd8ac6215269cd05c8e49a521c3580479b567879526160",
+            "sizeBytes": 2422234,
+            "archive": "file"
+          }
+        ]
+      }
+    },
+    "onnxruntime-directml": {
+      "title": "ONNX Runtime 1.24.4 with DirectML (runs Parler-TTS on the graphics card)",
+      "version": "1.24.4",
+      "licence": {
+        "id": "MIT AND LicenseRef-Microsoft-DirectML",
+        "url": "https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License",
+        "requiresAcceptance": false
+      },
+      "source": "https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime.DirectML/1.24.4",
+      "program": "runtimes/win-x64/native/onnxruntime.dll",
+      "otherCommands": [],
+      "downloads": {
+        "windows-x86_64": [
+          {
+            "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime.directml/1.24.4/microsoft.ml.onnxruntime.directml.1.24.4.nupkg",
+            "sha256": "57e9f11b73437bef7a309496135d4c1f96b1a8e9ddba60013fa27bfc1d788681",
+            "sizeBytes": 12458649,
+            "archive": "zip"
+          },
+          {
+            "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
+            "sha256": "4e7cb7ddce8cf837a7a75dc029209b520ca0101470fcdf275c1f49736a3615b9",
+            "sizeBytes": 202292617,
+            "archive": "zip"
+          }
+        ]
+      }
     }
   }
 }

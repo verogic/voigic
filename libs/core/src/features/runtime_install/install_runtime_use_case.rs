@@ -12,6 +12,11 @@ use super::install_plan_contract::{
 };
 use super::msi_client::extract_msi;
 use super::package_manager_client::install_package;
+use crate::features::parler_model::build_parler_model;
+
+/// The runtime whose files voigic builds after the download: the official Parler-TTS weights
+/// become the float16 weight files of voigic's graphs.
+const PARLER_RUNTIME: &str = "parler-tts";
 
 /// The block size for copying and hashing.
 const BLOCK: usize = 1 << 20;
@@ -75,26 +80,28 @@ pub fn install_runtime(
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(work.join("files")).map_err(failed)?;
     std::fs::create_dir_all(work.join("downloads")).map_err(failed)?;
-    let result = fetch_all(plan, source, &work, on_progress).and_then(|()| {
-        let _ = std::fs::remove_dir_all(&plan.folder);
-        std::fs::rename(work.join("files"), &plan.folder).map_err(failed)?;
-        std::fs::write(
-            plan.folder.join("install.json"),
-            json!({
-                "runtime": plan.runtime,
-                "version": plan.version,
-                "program": plan.program,
-                "licence": plan.licence.id,
-                "source": plan.source,
-                "files": plan.files.iter().map(|file| json!({
-                    "url": file.url,
-                    "sha256": file.sha256,
-                })).collect::<Vec<_>>(),
-            })
-            .to_string(),
-        )
-        .map_err(failed)
-    });
+    let result = fetch_all(plan, source, &work, on_progress)
+        .and_then(|()| build_after_download(plan, &work.join("files"), on_progress))
+        .and_then(|()| {
+            let _ = std::fs::remove_dir_all(&plan.folder);
+            std::fs::rename(work.join("files"), &plan.folder).map_err(failed)?;
+            std::fs::write(
+                plan.folder.join("install.json"),
+                json!({
+                    "runtime": plan.runtime,
+                    "version": plan.version,
+                    "program": plan.program,
+                    "licence": plan.licence.id,
+                    "source": plan.source,
+                    "files": plan.files.iter().map(|file| json!({
+                        "url": file.url,
+                        "sha256": file.sha256,
+                    })).collect::<Vec<_>>(),
+                })
+                .to_string(),
+            )
+            .map_err(failed)
+        });
     let _ = std::fs::remove_dir_all(&work);
     result?;
     if program.is_file() {
@@ -105,6 +112,36 @@ pub fn install_runtime(
             plan.title, plan.program
         )))
     }
+}
+
+/// Builds the model of a runtime whose download is only its source: for Parler-TTS, the weight
+/// files from `model.safetensors`, which is then deleted.
+fn build_after_download(
+    plan: &InstallPlan,
+    files: &Path,
+    on_progress: &dyn Fn(&InstallProgress) -> bool,
+) -> Result<(), InstallError> {
+    if plan.runtime != PARLER_RUNTIME {
+        return Ok(());
+    }
+    let source = files.join("model.safetensors");
+    let built = build_parler_model(
+        &source,
+        &files.join("tokenizer.json"),
+        files,
+        &|done, total| {
+            on_progress(&InstallProgress {
+                step: InstallStep::Extracting,
+                file: "model.safetensors".to_string(),
+                file_number: plan.files.len(),
+                file_count: plan.files.len(),
+                done_bytes: done,
+                total_bytes: total,
+            })
+        },
+    );
+    let _ = std::fs::remove_file(&source);
+    built.map_err(InstallError::Failed)
 }
 
 fn fetch_all(

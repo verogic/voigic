@@ -1,0 +1,4836 @@
+{
+ "format": "voigic.parler-weights/1",
+ "source": {
+  "repository": "parler-tts/parler-tts-mini-v1",
+  "file": "model.safetensors",
+  "sha256": "bc430eb6752b96ffb3f67036d1a6e207fbd031575a775716ffa64ef1eeb03692"
+ },
+ "files": [
+  {
+   "name": "dac.weights",
+   "sizeBytes": 108439552,
+   "tensors": [
+    {
+     "offset": 0,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.0.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 16384,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.0.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 32768,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.1.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 49152,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.1.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 65536,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.2.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 81920,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.2.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 98304,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.3.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 114688,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.3.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 131072,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.4.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 147456,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.4.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 163840,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.5.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 180224,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.5.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 196608,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.6.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 212992,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.6.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 229376,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.7.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 245760,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.7.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 262144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.8.codebook.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 278528,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      8,
+      1
+     ],
+     "source": "audio_encoder.model.quantizer.quantizers.8.out_proj",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 294912,
+     "dtype": "f16",
+     "shape": [
+      1536,
+      1024,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.0",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 22315008,
+     "dtype": "f16",
+     "shape": [
+      1536,
+      768,
+      16
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 60063744,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.2.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 68321280,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.2.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 69500928,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.3.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 77758464,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.3.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 78938112,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.4.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 87195648,
+     "dtype": "f16",
+     "shape": [
+      768,
+      768,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.1.block.4.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 88375296,
+     "dtype": "f16",
+     "shape": [
+      768,
+      384,
+      16
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 97812480,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.2.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 99876864,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.2.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 100171776,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.3.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 102236160,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.3.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 102531072,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.4.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 104595456,
+     "dtype": "f16",
+     "shape": [
+      384,
+      384,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.2.block.4.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 104890368,
+     "dtype": "f16",
+     "shape": [
+      384,
+      192,
+      8
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 106070016,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.2.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 106586112,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.2.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 106659840,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.3.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 107175936,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.3.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 107249664,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.4.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 107765760,
+     "dtype": "f16",
+     "shape": [
+      192,
+      192,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.3.block.4.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 107839488,
+     "dtype": "f16",
+     "shape": [
+      192,
+      96,
+      4
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 107986944,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.2.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 108118016,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.2.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 108138496,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.3.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 108269568,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.3.block.3",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 108290048,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      7
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.4.block.1",
+     "transform": "weight_norm"
+    },
+    {
+     "offset": 108421120,
+     "dtype": "f16",
+     "shape": [
+      96,
+      96,
+      1
+     ],
+     "source": "audio_encoder.model.decoder.model.4.block.4.block.3",
+     "transform": "weight_norm"
+    }
+   ],
+   "sha256": "542d506151d00bea7f9ca42efc29578bad4ed3ca90d3d42e0c1f8dbe28a4582a"
+  },
+  {
+   "name": "decoder.weights",
+   "sizeBytes": 853839872,
+   "tensors": [
+    {
+     "offset": 0,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.0.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 2232320,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.1.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 4464640,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.2.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 6696960,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.3.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 8929280,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.4.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 11161600,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.5.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 13393920,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.6.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 15626240,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.7.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 17858560,
+     "dtype": "f16",
+     "shape": [
+      1089,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_tokens.8.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 20090880,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.embed_positions.weights",
+     "transform": "none"
+    },
+    {
+     "offset": 28479488,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 30576640,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 32673792,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 34770944,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 36868096,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 38965248,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 41062400,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 43159552,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 45256704,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.0.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 53645312,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.0.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 62033920,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 64131072,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 66228224,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 68325376,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 70422528,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 72519680,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 74616832,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 76713984,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 78811136,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.1.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 87199744,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.1.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 95588352,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 97685504,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 99782656,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 101879808,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 103976960,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 106074112,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 108171264,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 110268416,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 112365568,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.2.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 120754176,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.2.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 129142784,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 131239936,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 133337088,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 135434240,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 137531392,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 139628544,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 141725696,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 143822848,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 145920000,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.3.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 154308608,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.3.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 162697216,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 164794368,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 166891520,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 168988672,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 171085824,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 173182976,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 175280128,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 177377280,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 179474432,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.4.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 187863040,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.4.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 196251648,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 198348800,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 200445952,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 202543104,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 204640256,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 206737408,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 208834560,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 210931712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 213028864,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.5.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 221417472,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.5.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 229806080,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 231903232,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 234000384,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 236097536,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 238194688,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 240291840,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 242388992,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 244486144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 246583296,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.6.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 254971904,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.6.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 263360512,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 265457664,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 267554816,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 269651968,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 271749120,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 273846272,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 275943424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 278040576,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 280137728,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.7.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 288526336,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.7.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 296914944,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 299012096,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 301109248,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 303206400,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 305303552,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 307400704,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 309497856,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 311595008,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 313692160,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.8.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 322080768,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.8.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 330469376,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 332566528,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 334663680,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 336760832,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 338857984,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 340955136,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 343052288,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 345149440,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 347246592,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.9.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 355635200,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.9.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 364023808,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 366120960,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 368218112,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 370315264,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 372412416,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 374509568,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 376606720,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 378703872,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 380801024,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.10.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 389189632,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.10.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 397578240,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 399675392,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 401772544,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 403869696,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 405966848,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 408064000,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 410161152,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 412258304,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 414355456,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.11.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 422744064,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.11.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 431132672,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 433229824,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 435326976,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 437424128,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 439521280,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 441618432,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 443715584,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 445812736,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 447909888,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.12.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 456298496,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.12.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 464687104,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 466784256,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 468881408,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 470978560,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 473075712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 475172864,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 477270016,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 479367168,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 481464320,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.13.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 489852928,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.13.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 498241536,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 500338688,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 502435840,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 504532992,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 506630144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 508727296,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 510824448,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 512921600,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 515018752,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.14.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 523407360,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.14.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 531795968,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 533893120,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 535990272,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 538087424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 540184576,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 542281728,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 544378880,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 546476032,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 548573184,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.15.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 556961792,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.15.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 565350400,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 567447552,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 569544704,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 571641856,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 573739008,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 575836160,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 577933312,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 580030464,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 582127616,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.16.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 590516224,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.16.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 598904832,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 601001984,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 603099136,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 605196288,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 607293440,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 609390592,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 611487744,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 613584896,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 615682048,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.17.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 624070656,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.17.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 632459264,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 634556416,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 636653568,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 638750720,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 640847872,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 642945024,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 645042176,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 647139328,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 649236480,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.18.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 657625088,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.18.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 666013696,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 668110848,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 670208000,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 672305152,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 674402304,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 676499456,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 678596608,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 680693760,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 682790912,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.19.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 691179520,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.19.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 699568128,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 701665280,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 703762432,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 705859584,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 707956736,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 710053888,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 712151040,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 714248192,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 716345344,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.20.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 724733952,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.20.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 733122560,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 735219712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 737316864,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 739414016,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 741511168,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 743608320,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 745705472,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 747802624,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 749899776,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.21.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 758288384,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.21.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 766676992,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 768774144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 770871296,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 772968448,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 775065600,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 777162752,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 779259904,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 781357056,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 783454208,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.22.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 791842816,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.22.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 800231424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.self_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 802328576,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.self_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 804425728,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.self_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 806522880,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.self_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 808620032,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.encoder_attn.q_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 810717184,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.encoder_attn.k_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 812814336,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.encoder_attn.v_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 814911488,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.encoder_attn.out_proj.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 817008640,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      4096
+     ],
+     "source": "decoder.model.decoder.layers.23.fc1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 825397248,
+     "dtype": "f16",
+     "shape": [
+      4096,
+      1024
+     ],
+     "source": "decoder.model.decoder.layers.23.fc2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 833785856,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 836014080,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 838242304,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.2.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 840470528,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.3.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 842698752,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.4.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 844926976,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.5.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 847155200,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.6.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 849383424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.7.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 851611648,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1088
+     ],
+     "source": "decoder.lm_heads.8.weight",
+     "transform": "transpose"
+    }
+   ],
+   "sha256": "e406f0ce42d75f50c69362fb0aee6bf8a3af4b3cc5b1a4ff43a2b3e80c0a1495"
+  },
+  {
+   "name": "prompt_embed.weights",
+   "sizeBytes": 65798144,
+   "tensors": [
+    {
+     "offset": 0,
+     "dtype": "f16",
+     "shape": [
+      32128,
+      1024
+     ],
+     "source": "embed_prompts.weight",
+     "transform": "none"
+    }
+   ],
+   "sha256": "a72ce5cb58a8912e7f74a9ad5677a9038cd13e5ac8ad75d55eaa46e23ebc8c28"
+  },
+  {
+   "name": "text_encoder.weights",
+   "sizeBytes": 682360832,
+   "tensors": [
+    {
+     "offset": 0,
+     "dtype": "f16",
+     "shape": [
+      32128,
+      1024
+     ],
+     "source": "text_encoder.shared.weight",
+     "transform": "none"
+    },
+    {
+     "offset": 65798144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.0.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 67895296,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.0.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 69992448,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.0.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 72089600,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.0.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 74186752,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.0.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 79953920,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.0.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 85721088,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.0.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 91488256,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.1.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 93585408,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.1.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 95682560,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.1.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 97779712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.1.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 99876864,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.1.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 105644032,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.1.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 111411200,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.1.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 117178368,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.2.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 119275520,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.2.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 121372672,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.2.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 123469824,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.2.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 125566976,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.2.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 131334144,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.2.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 137101312,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.2.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 142868480,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.3.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 144965632,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.3.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 147062784,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.3.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 149159936,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.3.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 151257088,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.3.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 157024256,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.3.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 162791424,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.3.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 168558592,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.4.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 170655744,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.4.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 172752896,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.4.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 174850048,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.4.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 176947200,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.4.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 182714368,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.4.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 188481536,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.4.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 194248704,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.5.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 196345856,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.5.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 198443008,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.5.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 200540160,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.5.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 202637312,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.5.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 208404480,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.5.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 214171648,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.5.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 219938816,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.6.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 222035968,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.6.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 224133120,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.6.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 226230272,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.6.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 228327424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.6.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 234094592,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.6.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 239861760,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.6.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 245628928,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.7.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 247726080,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.7.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 249823232,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.7.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 251920384,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.7.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 254017536,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.7.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 259784704,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.7.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 265551872,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.7.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 271319040,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.8.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 273416192,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.8.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 275513344,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.8.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 277610496,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.8.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 279707648,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.8.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 285474816,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.8.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 291241984,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.8.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 297009152,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.9.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 299106304,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.9.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 301203456,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.9.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 303300608,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.9.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 305397760,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.9.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 311164928,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.9.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 316932096,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.9.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 322699264,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.10.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 324796416,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.10.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 326893568,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.10.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 328990720,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.10.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 331087872,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.10.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 336855040,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.10.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 342622208,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.10.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 348389376,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.11.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 350486528,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.11.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 352583680,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.11.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 354680832,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.11.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 356777984,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.11.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 362545152,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.11.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 368312320,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.11.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 374079488,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.12.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 376176640,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.12.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 378273792,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.12.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 380370944,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.12.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 382468096,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.12.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 388235264,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.12.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 394002432,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.12.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 399769600,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.13.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 401866752,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.13.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 403963904,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.13.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 406061056,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.13.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 408158208,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.13.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 413925376,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.13.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 419692544,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.13.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 425459712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.14.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 427556864,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.14.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 429654016,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.14.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 431751168,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.14.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 433848320,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.14.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 439615488,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.14.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 445382656,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.14.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 451149824,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.15.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 453246976,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.15.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 455344128,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.15.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 457441280,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.15.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 459538432,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.15.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 465305600,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.15.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 471072768,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.15.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 476839936,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.16.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 478937088,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.16.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 481034240,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.16.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 483131392,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.16.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 485228544,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.16.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 490995712,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.16.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 496762880,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.16.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 502530048,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.17.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 504627200,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.17.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 506724352,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.17.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 508821504,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.17.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 510918656,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.17.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 516685824,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.17.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 522452992,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.17.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 528220160,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.18.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 530317312,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.18.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 532414464,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.18.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 534511616,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.18.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 536608768,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.18.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 542375936,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.18.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 548143104,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.18.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 553910272,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.19.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 556007424,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.19.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 558104576,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.19.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 560201728,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.19.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 562298880,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.19.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 568066048,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.19.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 573833216,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.19.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 579600384,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.20.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 581697536,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.20.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 583794688,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.20.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 585891840,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.20.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 587988992,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.20.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 593756160,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.20.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 599523328,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.20.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 605290496,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.21.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 607387648,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.21.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 609484800,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.21.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 611581952,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.21.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 613679104,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.21.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 619446272,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.21.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 625213440,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.21.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 630980608,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.22.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 633077760,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.22.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 635174912,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.22.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 637272064,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.22.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 639369216,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.22.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 645136384,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.22.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 650903552,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.22.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 656670720,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.23.layer.0.SelfAttention.q.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 658767872,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.23.layer.0.SelfAttention.k.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 660865024,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.23.layer.0.SelfAttention.v.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 662962176,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.23.layer.0.SelfAttention.o.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 665059328,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.23.layer.1.DenseReluDense.wi_0.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 670826496,
+     "dtype": "f16",
+     "shape": [
+      1024,
+      2816
+     ],
+     "source": "text_encoder.encoder.block.23.layer.1.DenseReluDense.wi_1.weight",
+     "transform": "transpose"
+    },
+    {
+     "offset": 676593664,
+     "dtype": "f16",
+     "shape": [
+      2816,
+      1024
+     ],
+     "source": "text_encoder.encoder.block.23.layer.1.DenseReluDense.wo.weight",
+     "transform": "transpose"
+    }
+   ],
+   "sha256": "231bfab8808d9c58167e26b189de94ee48673ae69dcb3ca07aa3a87fc28e9a83"
+  }
+ ]
+}

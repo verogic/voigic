@@ -6,9 +6,19 @@ and padding masks) and the DAC audio decoder. The weights are stored in float16 
 download, but every calculation stays in float32: float16 calculation makes the speech rough.
 The two decoder graphs share one weight file.
 
+voigic does not download these weight files. It ships the graphs with weights-map.json, which says
+where each weight comes from in the official model.safetensors (a plain copy, a transposed copy,
+or a DAC weight-norm pair), and builds the weight files on the user's computer. Copy the .onnx
+files and weights-map.json to libs/core/assets/parler-mini-1/.
+
 Run it with parler-tts (and torch, onnx) installed, and the model files in a folder:
 
     python tools/make_parler_model.py <model folder> <output folder>
+    python tools/make_parler_model.py --map-only <model folder> <output folder>
+    python tools/make_parler_model.py --pin <weights-map.json> <folder that voigic built>
+
+After `voigic install parler-tts` has built the weight files from the map, --pin writes the sha256
+of each built file into the map, so that voigic checks every later build against it.
 
 The model folder holds config.json, tokenizer.json and model.safetensors of
 parler-tts/parler-tts-mini-v1 at revision 0392b9451a601e528fd863bbb0598431fee810d9.
@@ -195,6 +205,78 @@ def manifest(out):
     print(json.dumps(files, indent=2))
 
 
+def write_weights_map(model_dir, out):
+    """Finds the source of every external weight in the official model.safetensors and writes
+    weights-map.json. A weight is a plain copy, a transposed copy (a linear layer exported as
+    MatMul), or a DAC weight-norm pair (g * v / ||v||, the norm over all axes but the first). Every
+    weight must have a source, so voigic can build the weight files from the official file alone."""
+    from safetensors import safe_open
+
+    hf_path = f"{model_dir}/model.safetensors"
+    source = safe_open(hf_path, "np")
+    exact, norms = {}, {}
+
+    def key(array):
+        return array.dtype.str, array.shape, hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
+
+    for name in source.keys():
+        tensor = source.get_tensor(name)
+        if name.endswith(".weight_g"):
+            continue
+        if name.endswith(".weight_v"):
+            prefix = name[: -len(".weight_v")]
+            v = tensor.astype(np.float64)
+            g = source.get_tensor(prefix + ".weight_g").astype(np.float64)
+            norm = np.sqrt((v ** 2).reshape(v.shape[0], -1).sum(1)).reshape((-1,) + (1,) * (v.ndim - 1))
+            norms.setdefault(v.shape, []).append((prefix, (g * v / norm).astype(np.float32)))
+            continue
+        for transform, array in [("none", tensor)] + ([("transpose", tensor.T)] if tensor.ndim == 2 else []):
+            for dtype in (np.float32, np.float16):
+                exact.setdefault(key(array.astype(dtype)), (name, transform))
+
+    files = {}
+    for graph in ["text_encoder", "prompt_embed", "decoder_start", "decoder_step", "dac"]:
+        model = onnx.load(f"{out}/{graph}.onnx", load_external_data=False)
+        for init in model.graph.initializer:
+            info = {entry.key: entry.value for entry in init.external_data}
+            if "location" not in info:
+                continue
+            dtype = np.float16 if init.data_type == TensorProto.FLOAT16 else np.float32
+            with open(f"{out}/{info['location']}", "rb") as data:
+                data.seek(int(info["offset"]))
+                raw = data.read(int(info["length"]))
+            array = np.frombuffer(raw, dtype).reshape(tuple(init.dims))
+            found = exact.get(key(array))
+            if found is None:
+                for prefix, weight in norms.get(array.shape, []):
+                    if np.max(np.abs(weight.astype(dtype).astype(np.float32) - array.astype(np.float32))) <= 2e-3 * max(1.0, float(np.abs(weight).max())):
+                        found = (prefix, "weight_norm")
+                        break
+            if found is None:
+                raise SystemExit(f"{graph}: {init.name} has no source in model.safetensors")
+            tensors = files.setdefault(info["location"], {})
+            tensors[int(info["offset"])] = {
+                "offset": int(info["offset"]),
+                "dtype": "f16" if dtype is np.float16 else "f32",
+                "shape": list(init.dims),
+                "source": found[0],
+                "transform": found[1],
+            }
+    with open(hf_path, "rb") as file:
+        hf_sha = hashlib.file_digest(file, "sha256").hexdigest()
+    weights_map = {
+        "format": "voigic.parler-weights/1",
+        "source": {"repository": "parler-tts/parler-tts-mini-v1", "file": "model.safetensors", "sha256": hf_sha},
+        "files": [
+            {"name": name, "sizeBytes": os.path.getsize(f"{out}/{name}"), "tensors": [tensors[o] for o in sorted(tensors)]}
+            for name, tensors in sorted(files.items())
+        ],
+    }
+    with open(f"{out}/weights-map.json", "w", encoding="utf-8", newline="\n") as file:
+        json.dump(weights_map, file, indent=1)
+    print("wrote weights-map.json:", sum(len(f["tensors"]) for f in weights_map["files"]), "tensors")
+
+
 def main(model_dir, out):
     raw = f"{out}.raw"
     if not os.path.isdir(raw):
@@ -203,7 +285,26 @@ def main(model_dir, out):
     shutil.copy(f"{model_dir}/tokenizer.json", f"{out}/tokenizer.json")
     shutil.rmtree(raw)
     manifest(out)
+    write_weights_map(model_dir, out)
+
+
+def pin(map_path, built):
+    """Writes the sha256 of each weight file that voigic built into the weights map."""
+    with open(map_path, encoding="utf-8") as file:
+        weights_map = json.load(file)
+    with open(f"{built}/manifest.json", encoding="utf-8") as file:
+        manifest_files = json.load(file)
+    for entry in weights_map["files"]:
+        entry["sha256"] = manifest_files[entry["name"]]["sha256"]
+    with open(map_path, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(weights_map, file, indent=1)
+    print("pinned", [entry["name"] for entry in weights_map["files"]])
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--pin":
+        pin(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "--map-only":
+        write_weights_map(sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1], sys.argv[2])

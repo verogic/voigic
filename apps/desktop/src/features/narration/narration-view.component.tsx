@@ -51,8 +51,19 @@ export function NarrationView ({ narration, engine, voiceName }: NarrationViewPr
     <div className='flex flex-col gap-2'>
       {running && progress !== null && (
         <div className='flex flex-col gap-1'>
-          <Text size='xs' tone='muted'>{CONTENT.progress(progress.block, progress.blocks)}</Text>
-          <Progress value={(progress.block - 1) / progress.blocks * 100} />
+          {'sentence' in progress
+            ? (
+                <>
+                  <Text size='xs' tone='muted'>{CONTENT.sentenceProgress(progress.sentence, progress.sentences)}</Text>
+                  <Progress value={progress.sentence / progress.sentences * 100} />
+                </>
+              )
+            : (
+                <>
+                  <Text size='xs' tone='muted'>{CONTENT.progress(progress.block, progress.blocks)}</Text>
+                  <Progress value={(progress.block - 1) / progress.blocks * 100} />
+                </>
+              )}
         </div>
       )}
       {!running && summary !== null && !stale && (

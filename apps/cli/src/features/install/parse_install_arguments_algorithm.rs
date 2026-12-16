@@ -1,5 +1,7 @@
 use std::path::PathBuf;
 
+use voigic_core::features::runtime_install::EXPERIMENTAL_RUNTIMES;
+
 use super::install_arguments_contract::InstallArguments;
 
 /// Reads the arguments that follow `voigic install`.
@@ -32,7 +34,13 @@ pub fn parse_install_arguments(
                 parsed.from = Some(PathBuf::from(folder));
             }
             option if option.starts_with('-') => return Err(format!("unknown option {option}")),
-            "all" => parsed.runtimes.extend(known.iter().cloned()),
+            // `all` leaves out the experimental runtimes: name them to install them.
+            "all" => parsed.runtimes.extend(
+                known
+                    .iter()
+                    .filter(|runtime| !EXPERIMENTAL_RUNTIMES.contains(&runtime.as_str()))
+                    .cloned(),
+            ),
             name if known.iter().any(|runtime| runtime == name) => {
                 parsed.runtimes.push(name.to_string());
             }

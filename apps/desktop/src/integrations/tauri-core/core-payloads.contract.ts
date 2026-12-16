@@ -121,10 +121,10 @@ export interface NarrationSummary {
 }
 
 /** The `narration-progress` event: the block that is spoken now. */
-export interface NarrationProgress {
-  block:  number
-  blocks: number
-}
+export type NarrationProgress =
+  | { block: number, blocks: number } |
+  /** Parler-TTS makes every sentence first, in batches: the sentences done. */
+  { sentence: number, sentences: number }
 
 /** The result of the `narration_tools` command. */
 export interface NarrationTools {

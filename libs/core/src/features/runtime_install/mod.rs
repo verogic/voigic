@@ -26,4 +26,6 @@ pub use install_runtime_use_case::install_runtime;
 pub use managed_runtime_store::{
     home_folder, managed_folder, managed_program, remove_managed_runtime,
 };
-pub use plan_install_use_case::{installable_runtimes, plan_install, this_platform};
+pub use plan_install_use_case::{
+    installable_runtimes, plan_install, this_platform, EXPERIMENTAL_RUNTIMES,
+};

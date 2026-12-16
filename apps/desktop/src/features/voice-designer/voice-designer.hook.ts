@@ -41,6 +41,8 @@ export interface VoiceDesigner {
   /** Changes the engine: Kokoro, or the experimental Parler-TTS. */
   setEngine:       (engine: 'kokoro' | 'parler-tts') => void
   setParlerVoice:  (voice: ParlerVoice) => void
+  /** Asks again whether Parler-TTS is installed, after an install. */
+  refreshParler:   () => void
   setWeight:       (voice: string, weight: number) => void
   setLanguage:     (language: VoiceLanguage) => void
   setSpeed:        (speed: number) => void
@@ -76,7 +78,7 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
   const [slots, setSlots] = useState<Partial<Record<CompareSlot, VoiceRecipe>>>({})
   const [parler, setParler] = useState<ParlerInfo | null>(null)
 
-  useEffect(() => {
+  const refreshParler = useCallback(() => {
     const ask = async (): Promise<void> => {
       try {
         setParler(await callCore<ParlerInfo>('parler_info'))
@@ -86,6 +88,8 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     }
     void ask()
   }, [])
+
+  useEffect(() => { refreshParler() }, [refreshParler])
 
   const recipe = useMemo(() => {
     const modelSha256 = voice.engine === 'parler-tts'
@@ -175,6 +179,7 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
         ? { ...current, engine: 'parler-tts', parler: current.parler ?? START_PARLER_VOICE, language: current.language === 'en-us' ? 'en-us' : 'en-gb' }
         : { ...current, engine: undefined })
     },
+    refreshParler,
     setParlerVoice:  (parlerVoice) => { change((current) => ({ ...current, parler: parlerVoice })) },
     setWeight:       (id, weight) => { change((current) => ({ ...current, blend: withWeight(current.blend, id, weight) })) },
     setLanguage:     (language) => { change((current) => ({ ...current, language })) },

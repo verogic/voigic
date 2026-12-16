@@ -15,6 +15,7 @@ export const NARRATION_CONTENT = {
   needRecipe:        'Make a voice in the voice designer first.',
   needEngine:        'voigic cannot speak yet. Check this computer from the File menu.',
   progress:          (block: number, blocks: number) => `Speaking block ${block} of ${blocks}`,
+  sentenceProgress:  (sentence: number, sentences: number) => `Parler-TTS: ${sentence} of ${sentences} sentences made`,
   done:              (seconds: string, spoken: number, blocks: number) => spoken === blocks
     ? `${seconds} of narration in ${blocks} ${blocks === 1 ? 'block' : 'blocks'}.`
     : `${seconds} of narration. ${spoken} of ${blocks} blocks spoken again; the others did not change.`,

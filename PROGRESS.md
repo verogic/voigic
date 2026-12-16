@@ -53,10 +53,10 @@ Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/de
 - Parler-TTS, the experimental second engine (2026-12-15, approved by the founder). The spike replaced candle (0.12× real time on the processor) with ONNX Runtime and DirectML (2.8× real time at batch 16 on an RX 7900 XT). The plan, in steps:
   1. **Done:** `tools/make_parler_model.py` makes the model files (1.71 GB: weights stored in float16, all calculation in float32, the two decoder graphs share one weight file). Their predictions differ from the official model by less than 0.03.
   2. **Done:** core `features/parler_speech` (the description from the voice steps, sampling at temperature 0.7 with a seed per sentence, a length check with up to 2 new seeds, batches of 16 on a graphics card and 4 on the processor, 44.1 kHz to 24 kHz) and `integrations/onnx_runtime/parler_model_client.rs` (DirectML, the attention cache stays on the graphics card) and `integrations/hf_tokenizer`. Recipe format `voigic.voice/3` with engine `parler-tts` `mini-1` and a `parler` voice. `voigic speak` speaks Parler recipes. Checked: 16 sentences, 48 s of audio, in 23 s with the model load.
-  3. To do: runtime downloads `parler-tts` and `onnxruntime-directml` (Windows). Hosting the model files is a publishing action: ask the founder first.
-  4. To do: narration with both engines (Parler batches across sentences; directions change the rate steps; transformers apply after).
-  5. To do: the voice designer: an engine choice, the speaker list, male or female, 7-step sliders for pitch, speaking rate, expressiveness, reverberation and clarity, and a seed.
-  6. To do: `libs/recipe-format` types and schema for version 3, docs, `voigic doctor` for Parler.
+  3. **Done:** narration with both engines (Parler makes every sentence first in batches; each sentence stops at its own length limit; directions change the rate steps; transformers apply after). A five-sentence story: 31 s with the model load.
+  4. **Done:** the voice designer: an engine choice, the speaker list, male or female, 7-step sliders and a seed; narration in the window; `@voigic/recipe-format` version 3 types and schema.
+  5. **Done (2026-12-16, the founder chose this over hosting):** `voigic install parler-tts` downloads the official files from Hugging Face and builds the model on the user's computer from the graphs and `weights-map.json` that ship with voigic (no hosted weights). The build is reproducible: the map pins the sha256 of each built file, and the check passed on a second build. `voigic install onnxruntime-directml` (Windows x64) from NuGet. The voice designer has an install card.
+  6. To do: `voigic doctor` for Parler; macOS and Linux GPU (CoreML, CUDA) later.
 
 ## Decisions
 

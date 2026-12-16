@@ -66,13 +66,17 @@ fn cache_names() -> Vec<String> {
 /// uses this copy and not an older one from System32.
 #[cfg(windows)]
 fn preload_directml(onnx_runtime: &Path) {
-    let Some(directml) = onnx_runtime
-        .parent()
-        .map(|folder| folder.join("DirectML.dll"))
-    else {
-        return;
-    };
-    if directml.is_file() {
+    // Beside ONNX Runtime, or where `voigic install onnxruntime-directml` puts it: the NuGet
+    // packages hold onnxruntime.dll in runtimes/win-x64/native and DirectML.dll in bin/x64-win.
+    let found = onnx_runtime.ancestors().skip(1).take(4).find_map(|folder| {
+        [
+            folder.join("DirectML.dll"),
+            folder.join("bin/x64-win/DirectML.dll"),
+        ]
+        .into_iter()
+        .find(|path| path.is_file())
+    });
+    if let Some(directml) = found {
         // SAFETY: DirectML.dll is a plain library with no start-up code that depends on us.
         if let Ok(library) = unsafe { libloading::Library::new(&directml) } {
             std::mem::forget(library);

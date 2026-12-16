@@ -4,7 +4,7 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum InstallError {
     /// voigic knows no download of this runtime.
-    #[error("voigic cannot install {0:?} (it knows kokoro, espeak-ng, onnxruntime and japanese-dictionary)")]
+    #[error("voigic cannot install {0:?} (it knows kokoro, espeak-ng, onnxruntime, japanese-dictionary, parler-tts and onnxruntime-directml)")]
     UnknownRuntime(String),
     /// There is no download for this operating system and processor.
     #[error("there is no download of {runtime} for {platform}")]

@@ -2,6 +2,7 @@ import { SegmentedControl, SegmentedControlItem, SplitView } from '@verogic/reac
 import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
+import { ParlerInstallCard } from './parler-install'
 import { ParlerVoicePanel } from './parler-voice'
 import { START_PARLER_VOICE } from './voice-blend.algorithm'
 import { voiceCatalogue } from './voice-catalogue.algorithm'
@@ -53,6 +54,9 @@ export function VoiceDesigner ({ designer, engine }: VoiceDesignerProps): JSX.El
                   </div>
                 )
               : null}
+            {designer.parler?.installed === false && designer.voice.engine !== 'parler-tts' && (
+              <ParlerInstallCard onInstalled={designer.refreshParler} />
+            )}
             {designer.voice.engine === 'parler-tts'
               ? (
                   <ParlerVoicePanel
