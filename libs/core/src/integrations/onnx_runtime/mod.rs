@@ -3,6 +3,7 @@
 //! Only this slice uses `ort`. ONNX Runtime is a library file that voigic loads at run time.
 
 mod kokoro_model_client;
+mod onnx_environment;
 mod onnx_runtime_error;
 mod parler_model_client;
 

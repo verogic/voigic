@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use ort::session::Session;
 use ort::value::Tensor;
 
+use super::onnx_environment::shared_environment;
 use super::onnx_runtime_error::OnnxRuntimeError;
 
 /// The environment variable that names the ONNX Runtime library file, as the `ort` crate uses it.
@@ -68,10 +69,7 @@ impl KokoroModel {
             path: path.to_path_buf(),
             message,
         };
-        let environment = ort::init_from(onnx_runtime)
-            .map_err(|e| load_error("ONNX Runtime", onnx_runtime, e.to_string()))?
-            .build()
-            .map_err(|e| load_error("ONNX Runtime", onnx_runtime, e.to_string()))?;
+        let environment = shared_environment(onnx_runtime)?;
         let session = Session::builder(&environment)
             .and_then(|mut builder| builder.commit_from_file(model))
             .map_err(|e| load_error("the model", model, e.to_string()))?;
