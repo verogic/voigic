@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use ort::session::Session;
 use ort::value::Tensor;
 
-use super::onnx_environment::shared_environment;
+use super::onnx_environment_store::shared_environment;
 use super::onnx_runtime_error::OnnxRuntimeError;
 
 /// The environment variable that names the ONNX Runtime library file, as the `ort` crate uses it.

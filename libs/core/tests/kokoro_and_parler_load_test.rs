@@ -5,7 +5,7 @@
 //! `voigic install`, so it is ignored by default. Run it with:
 //!
 //! ```text
-//! cargo test -p voigic-core --test shared_onnx_runtime_test -- --ignored
+//! cargo test -p voigic-core --test kokoro_and_parler_load_test -- --ignored
 //! ```
 
 use voigic_core::features::doctor::{locate_runtimes, RuntimeOverrides};

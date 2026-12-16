@@ -7,7 +7,7 @@ use ort::memory::{AllocationDevice, AllocatorType, MemoryInfo, MemoryType};
 use ort::session::Session;
 use ort::value::{DynValue, Tensor};
 
-use super::onnx_environment::shared_environment;
+use super::onnx_environment_store::shared_environment;
 use super::onnx_runtime_error::OnnxRuntimeError;
 
 /// The codebooks of the Parler-TTS audio codes: each frame has one code per codebook.
