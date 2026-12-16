@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals'
 
-import { blendEntries, blendShares, designFromRecipe, recipeFileName, recipeFromDesign, withWeight } from './voice-blend.algorithm'
+import { blendEntries, blendShares, designFromRecipe, recipeFileName, recipeFromDesign, START_PARLER_VOICE, withWeight } from './voice-blend.algorithm'
 
 describe('blendEntries', () => {
   it('keeps voices above 0, the heaviest first', () => {
@@ -58,6 +58,22 @@ describe('recipeFromDesign', () => {
   it('keeps the speed in range and refuses an empty blend', () => {
     expect(recipeFromDesign({ name: '', blend: { a: 1 }, language: 'en-us', speed: 3 }, sha)).toMatchObject({ name: 'untitled voice', speed: 2 })
     expect(() => recipeFromDesign({ name: 'x', blend: {}, language: 'en-us', speed: 1 }, sha)).toThrow('no voice')
+  })
+})
+
+describe('recipeFromDesign with Parler-TTS', () => {
+  const sha = 'b'.repeat(64)
+
+  it('makes a version 3 recipe in English with no blend, and reads it back', () => {
+    const recipe = recipeFromDesign({ name: 'Story', blend: { bf_emma: 1 }, language: 'fr-fr', speed: 1, engine: 'parler-tts', parler: START_PARLER_VOICE }, sha)
+    expect(recipe).toMatchObject({ format: 'voigic.voice/3', engine: { id: 'parler-tts', version: 'mini-1', modelSha256: sha }, blend: [], language: 'en-gb' })
+    expect(recipe.parler).toMatchObject({ speaker: 'Jon', gender: undefined })
+    expect(designFromRecipe(recipe)).toMatchObject({ engine: 'parler-tts', parler: recipe.parler })
+  })
+
+  it('gives a voice without a named speaker a gender', () => {
+    const parler = { ...START_PARLER_VOICE, speaker: undefined }
+    expect(recipeFromDesign({ name: 'x', blend: {}, language: 'en-us', speed: 1, engine: 'parler-tts', parler }, sha).parler).toMatchObject({ gender: 'female' })
   })
 })
 

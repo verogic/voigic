@@ -1,7 +1,9 @@
-import { SplitView } from '@verogic/react'
+import { SegmentedControl, SegmentedControlItem, SplitView } from '@verogic/react'
 import { useMemo, type JSX } from 'react'
 
 import type { EngineInfo } from '../../integrations/tauri-core'
+import { ParlerVoicePanel } from './parler-voice'
+import { START_PARLER_VOICE } from './voice-blend.algorithm'
 import { voiceCatalogue } from './voice-catalogue.algorithm'
 import { VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
 import type { VoiceDesigner as Designer } from './voice-designer.hook'
@@ -35,14 +37,41 @@ export function VoiceDesigner ({ designer, engine }: VoiceDesignerProps): JSX.El
         listMinSize={440}
         detailMinSize={440}
         list={(
-          <VoiceMixer
-            voices={voices}
-            blend={designer.voice.blend}
-            language={designer.voice.language}
-            canSurprise={engine !== null}
-            onWeight={designer.setWeight}
-            onSurprise={designer.surprise}
-          />
+          <div className='flex min-h-0 flex-1 flex-col'>
+            {designer.parler?.installed === true || designer.voice.engine === 'parler-tts'
+              ? (
+                  <div className='border-b border-border p-3'>
+                    <SegmentedControl
+                      fitted
+                      aria-label={CONTENT.engineLabel}
+                      value={designer.voice.engine ?? 'kokoro'}
+                      onValueChange={(value) => { designer.setEngine(value as 'kokoro' | 'parler-tts') }}
+                    >
+                      <SegmentedControlItem value='kokoro'>{CONTENT.engineKokoro}</SegmentedControlItem>
+                      <SegmentedControlItem value='parler-tts'>{CONTENT.engineParler}</SegmentedControlItem>
+                    </SegmentedControl>
+                  </div>
+                )
+              : null}
+            {designer.voice.engine === 'parler-tts'
+              ? (
+                  <ParlerVoicePanel
+                    voice={designer.voice.parler ?? START_PARLER_VOICE}
+                    gpu={designer.parler?.installed === true && designer.parler.gpu}
+                    onChange={designer.setParlerVoice}
+                  />
+                )
+              : (
+                  <VoiceMixer
+                    voices={voices}
+                    blend={designer.voice.blend}
+                    language={designer.voice.language}
+                    canSurprise={engine !== null}
+                    onWeight={designer.setWeight}
+                    onSurprise={designer.surprise}
+                  />
+                )}
+          </div>
         )}
         detail={<VoiceSettings designer={designer} engine={engine} />}
       />

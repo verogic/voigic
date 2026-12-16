@@ -20,6 +20,8 @@ export interface VoiceSettingsProps {
 }
 
 const LANGUAGE_OPTIONS = (Object.keys(LANGUAGE_NAMES) as VoiceLanguage[]).map((language) => ({ value: language, label: LANGUAGE_NAMES[language] }))
+/** Parler-TTS speaks English only. */
+const PARLER_LANGUAGE_OPTIONS = LANGUAGE_OPTIONS.filter((option) => option.value === 'en-gb' || option.value === 'en-us')
 
 /**
  * The detail pane of the designer: the pronunciation, the speed and the blend, the transformers, the A/B comparison
@@ -38,14 +40,16 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
 
     return { value: id, label: info.name, description: about === '' ? id : `${about} · ${id}` }
   }), [engine?.voices])
+  const isParler = voice.engine === 'parler-tts'
+  const languageOptions = isParler ? PARLER_LANGUAGE_OPTIONS : LANGUAGE_OPTIONS
   const subtitle = CONTENT.subtitle(entries.length, LANGUAGE_NAMES[voice.language], CONTENT.speedValue(voice.speed))
 
   const voiceTab = (
     <div className='flex flex-col gap-5'>
       <Field label={CONTENT.languageLabel}>
         <Combobox
-          options={LANGUAGE_OPTIONS}
-          value={LANGUAGE_OPTIONS.find((option) => option.value === voice.language) ?? null}
+          options={languageOptions}
+          value={languageOptions.find((option) => option.value === voice.language) ?? null}
           onValueChange={(option) => { if (option !== null) designer.setLanguage(option.value as VoiceLanguage) }}
         />
       </Field>
@@ -63,7 +67,7 @@ export function VoiceSettings ({ designer, engine }: VoiceSettingsProps): JSX.El
           onValueChange={([value]) => { designer.setSpeed(value / 100) }}
         />
       </Field>
-      <div className='flex flex-col gap-2'>
+      <div className={isParler ? 'hidden' : 'flex flex-col gap-2'}>
         <Text size='sm' weight='medium'>{CONTENT.blendLabel}</Text>
         {entries.length === 0
           ? <Text size='sm' tone='muted'>{CONTENT.emptyBlendText}</Text>

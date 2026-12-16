@@ -4,11 +4,37 @@ use serde_json::{json, Value};
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager};
 use voigic_core::features::export::wav_bytes;
+use voigic_core::features::parler_speech::parler_model_sha256;
 use voigic_core::features::voice_recipe::{
     read_voice_recipe, validate_voice_recipe, VoiceRecipe, KOKORO_ENGINE_ID, KOKORO_ENGINE_VERSION,
+    PARLER_ENGINE_ID, PARLER_ENGINE_VERSION, PARLER_SPEAKERS,
 };
 
-use crate::features::engine::Engine;
+use crate::features::engine::{parler_files, Engine};
+
+/// Tells whether Parler-TTS is installed, without loading it.
+///
+/// # Returns
+///
+/// `{ installed: false }`, or `{ installed: true, engine, version, modelSha256, speakers,
+/// gpu }`, where `gpu` says whether the DirectML build of ONNX Runtime is installed.
+#[tauri::command]
+pub fn parler_info() -> Value {
+    let Ok(files) = parler_files() else {
+        return json!({ "installed": false });
+    };
+    let Ok(sha) = parler_model_sha256(&files.folder) else {
+        return json!({ "installed": false });
+    };
+    json!({
+        "installed": true,
+        "engine": PARLER_ENGINE_ID,
+        "version": PARLER_ENGINE_VERSION,
+        "modelSha256": sha,
+        "speakers": PARLER_SPEAKERS.to_vec(),
+        "gpu": files.onnx_runtime.to_string_lossy().contains("onnxruntime-directml"),
+    })
+}
 
 /// Opens the engine when needed and describes it.
 ///
@@ -62,6 +88,18 @@ pub async fn speak_text(
 ) -> Result<Response, String> {
     validate_voice_recipe(&recipe).map_err(|error| error.to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
+        if recipe.engine.id == PARLER_ENGINE_ID {
+            return app.state::<Engine>().with_parler(|speaker| {
+                let speech = speaker
+                    .speak_recipes(&[(text, recipe)], &mut |_| {})
+                    .map_err(|error| error.to_string())?;
+                let speech = speech.first().ok_or("Parler-TTS gave no speech")?;
+                Ok(Response::new(wav_bytes(
+                    &speech.samples,
+                    speech.sample_rate,
+                )))
+            });
+        }
         app.state::<Engine>().with_speaker(|speaker| {
             let speech = speaker
                 .speak(&text, &recipe)

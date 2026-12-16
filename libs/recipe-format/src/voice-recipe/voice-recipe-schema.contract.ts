@@ -1,31 +1,47 @@
+import { PARLER_SPEAKERS } from './voice-recipe.contract.ts'
+
 /**
- * The JSON schema (draft 2020-12) of a voice recipe, versions 1 and 2. The Rust core applies the
+ * The JSON schema (draft 2020-12) of a voice recipe, versions 1, 2 and 3 (Parler-TTS). The Rust core applies the
  * same rules, and also refuses a voice that is in the blend twice, which a schema cannot say.
  */
 export const VOICE_RECIPE_SCHEMA = {
   $schema:              'https://json-schema.org/draft/2020-12/schema',
-  $id:                  'https://github.com/verogic/voigic/schemas/voice-recipe-2.json',
+  $id:                  'https://github.com/verogic/voigic/schemas/voice-recipe-3.json',
   title:                'voigic voice recipe',
   type:                 'object',
   additionalProperties: false,
-  required:             ['format', 'name', 'engine', 'blend', 'language', 'speed'],
+  required:             ['format', 'name', 'engine', 'language', 'speed'],
   properties:           {
-    format: { enum: ['voigic.voice/1', 'voigic.voice/2'] },
+    format: { enum: ['voigic.voice/1', 'voigic.voice/2', 'voigic.voice/3'] },
     name:   { type: 'string', minLength: 1 },
     engine: {
       type:                 'object',
       additionalProperties: false,
       required:             ['id', 'version', 'modelSha256'],
       properties:           {
-        id:          { const: 'kokoro' },
-        version:     { const: '1.0' },
+        id:          { enum: ['kokoro', 'parler-tts'] },
+        version:     { enum: ['1.0', 'mini-1'] },
         modelSha256: { type: 'string', pattern: '^[0-9a-f]{64}$' },
       },
     },
+    parler: {
+      type:                 'object',
+      additionalProperties: false,
+      required:             ['pitch', 'rate', 'expressiveness', 'reverberation', 'clarity', 'seed'],
+      properties:           {
+        speaker:        { enum: [...PARLER_SPEAKERS] },
+        gender:         { enum: ['female', 'male'] },
+        pitch:          { type: 'integer', minimum: -3, maximum: 3 },
+        rate:           { type: 'integer', minimum: -3, maximum: 3 },
+        expressiveness: { type: 'integer', minimum: -3, maximum: 3 },
+        reverberation:  { type: 'integer', minimum: -3, maximum: 3 },
+        clarity:        { type: 'integer', minimum: -3, maximum: 3 },
+        seed:           { type: 'integer', minimum: 0, maximum: 4_294_967_295 },
+      },
+    },
     blend: {
-      type:     'array',
-      minItems: 1,
-      items:    {
+      type:  'array',
+      items: {
         type:                 'object',
         additionalProperties: false,
         required:             ['voice', 'weight'],
@@ -71,5 +87,25 @@ export const VOICE_RECIPE_SCHEMA = {
       },
     },
   },
-  dependentSchemas: { transformers: { properties: { format: { const: 'voigic.voice/2' } } } },
+  dependentSchemas: { transformers: { properties: { format: { enum: ['voigic.voice/2', 'voigic.voice/3'] } } } },
+  oneOf:            [
+    {
+      required:   ['parler'],
+      properties: {
+        format:   { const: 'voigic.voice/3' },
+        engine:   { properties: { id: { const: 'parler-tts' }, version: { const: 'mini-1' } } },
+        language: { enum: ['en-gb', 'en-us'] },
+        blend:    { maxItems: 0 },
+      },
+    },
+    {
+      required:   ['blend'],
+      not:        { required: ['parler'] },
+      properties: {
+        format: { enum: ['voigic.voice/1', 'voigic.voice/2'] },
+        engine: { properties: { id: { const: 'kokoro' }, version: { const: '1.0' } } },
+        blend:  { minItems: 1 },
+      },
+    },
+  ],
 } as const

@@ -20,6 +20,7 @@ export type { BrowserCore } from './core.client'
 export type {
   DeviceCheck,
   EngineInfo,
+  ParlerInfo,
   InstallPlan,
   InstallProgress,
   InstallStep,

@@ -50,6 +50,7 @@ pub fn run() {
             runtimes_handler::cancel_install,
             runtimes_handler::check_device,
             voice_designer_handler::engine_info,
+            voice_designer_handler::parler_info,
             voice_designer_handler::speak_text,
             voice_designer_handler::read_recipe_file,
             voice_designer_handler::write_recipe_file,

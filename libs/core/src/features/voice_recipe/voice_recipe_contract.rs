@@ -39,7 +39,7 @@ pub struct VoiceRecipe {
     pub engine: EngineRef,
     /// The voices of the engine and their weights. voigic normalises the weights to a sum of 1.
     /// Empty for Parler-TTS.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default)]
     pub blend: Vec<BlendEntry>,
     /// The pronunciation.
     pub language: Language,

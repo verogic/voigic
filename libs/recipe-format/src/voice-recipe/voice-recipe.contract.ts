@@ -4,6 +4,42 @@ export const VOICE_RECIPE_FORMAT = 'voigic.voice/1'
 /** The format id of a voice recipe with voice transformers. */
 export const VOICE_RECIPE_FORMAT_V2 = 'voigic.voice/2'
 
+/** The format of a recipe that speaks with Parler-TTS. Older voigic versions refuse it. */
+export const VOICE_RECIPE_FORMAT_V3 = 'voigic.voice/3'
+
+/** The named speakers that parler-tts-mini-v1 learned. A named speaker keeps the voice the same from sentence to sentence. */
+export const PARLER_SPEAKERS = [
+  'Laura', 'Gary', 'Jon', 'Lea', 'Karen', 'Rick', 'Brenda', 'David', 'Eileen', 'Jordan', 'Mike', 'Yann', 'Joy', 'James',
+  'Eric', 'Lauren', 'Rose', 'Will', 'Jason', 'Aaron', 'Naomie', 'Alisa', 'Patrick', 'Jerry', 'Tina', 'Jenna', 'Bill',
+  'Tom', 'Carol', 'Barbara', 'Rebecca', 'Anna', 'Bruce', 'Emily',
+] as const
+
+/** A named Parler-TTS speaker. */
+export type ParlerSpeaker = typeof PARLER_SPEAKERS[number]
+
+/** A step of a Parler-TTS control, from -3 (for example very low) to 3 (very high). */
+export type ParlerStep = -3 | -2 | -1 | 0 | 1 | 2 | 3
+
+/** A Parler-TTS voice: the words of its description, as steps. voigic writes the description from them. */
+export interface ParlerVoice {
+  /** A named speaker, or none for a voice from the description only. */
+  speaker?:       ParlerSpeaker
+  /** The gender of a voice without a named speaker. */
+  gender?:        'female' | 'male'
+  /** From very low pitch to very high pitch. */
+  pitch:          ParlerStep
+  /** From very slowly to very fast. */
+  rate:           ParlerStep
+  /** From very monotone to very expressive. */
+  expressiveness: ParlerStep
+  /** From very roomy sounding to very confined sounding. */
+  reverberation:  ParlerStep
+  /** From very noisy audio to very clear audio. */
+  clarity:        ParlerStep
+  /** The seed of the random choices, from 0 to 4294967295. */
+  seed:           number
+}
+
 /** The centre frequencies of the equaliser bands, in hertz: a low shelf, three peaks and a high shelf. */
 export const EQUALISER_BANDS_HZ = [120, 500, 1500, 4000, 9000] as const
 
@@ -20,10 +56,10 @@ export interface BlendEntry {
 
 /** The engine that a recipe speaks with. */
 export interface EngineRef {
-  /** The engine id: `kokoro` in version 1. */
-  id:          'kokoro'
-  /** The engine version: `1.0` in version 1. */
-  version:     '1.0'
+  /** The engine id: `kokoro` in versions 1 and 2, `parler-tts` in version 3. */
+  id:          'kokoro' | 'parler-tts'
+  /** The engine version: `1.0` for Kokoro, `mini-1` for Parler-TTS. */
+  version:     '1.0' | 'mini-1'
   /** The sha256 of the model file, 64 lower-case hex digits. */
   modelSha256: string
 }
@@ -85,7 +121,7 @@ export interface Melody {
  */
 export interface VoiceRecipe {
   /** {@link VOICE_RECIPE_FORMAT}, or {@link VOICE_RECIPE_FORMAT_V2} when the recipe has transformers. */
-  format:          typeof VOICE_RECIPE_FORMAT | typeof VOICE_RECIPE_FORMAT_V2
+  format:          typeof VOICE_RECIPE_FORMAT | typeof VOICE_RECIPE_FORMAT_V2 | typeof VOICE_RECIPE_FORMAT_V3
   /** The name a person gave the voice. */
   name:            string
   /** The engine, its version and the sha256 of its model file. */
@@ -100,4 +136,6 @@ export interface VoiceRecipe {
   pitchSemitones?: 0
   /** The voice transformers. Only `voigic.voice/2` has them. */
   transformers?:   VoiceTransformers
+  /** The Parler-TTS voice: only version 3 has it. */
+  parler?:         ParlerVoice
 }

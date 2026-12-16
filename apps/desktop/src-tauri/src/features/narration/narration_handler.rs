@@ -6,11 +6,11 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager};
 use voigic_core::features::export::{wav_bytes, write_narration};
 use voigic_core::features::narration::{
-    assemble_narration, narrate_block, parse_script, Narration, PronunciationList, ScriptKind,
-    PRONUNCIATIONS_FORMAT,
+    assemble_narration, narrate_block, narrate_block_from_takes, parse_script, speak_parler_takes,
+    Block, Narration, ParlerTakes, PronunciationList, ScriptKind, PRONUNCIATIONS_FORMAT,
 };
 use voigic_core::features::speak::SAMPLE_RATE;
-use voigic_core::features::voice_recipe::{validate_voice_recipe, VoiceRecipe};
+use voigic_core::features::voice_recipe::{validate_voice_recipe, VoiceRecipe, PARLER_ENGINE_ID};
 use voigic_core::integrations::ffmpeg::Ffmpeg;
 
 use super::narration_store::NarrationStore;
@@ -69,6 +69,26 @@ pub async fn narrate_script(
             serde_json::to_string(&pronunciations).unwrap_or_default()
         );
         let count = parsed.blocks.len();
+        // Parler-TTS makes every new sentence first, in batches across blocks.
+        let takes = if recipe.engine.id == PARLER_ENGINE_ID {
+            let new: Vec<&Block> = parsed
+                .blocks
+                .iter()
+                .filter(|block| store.cached(&format!("{shared}\n{block:?}")).is_none())
+                .collect();
+            let progress_app = app.clone();
+            app.state::<Engine>().with_parler(|speaker| {
+                speak_parler_takes(speaker, &recipe, &new, &pronunciations, &mut |done, all| {
+                    let _ = progress_app.emit(
+                        "narration-progress",
+                        json!({ "sentence": done, "sentences": all }),
+                    );
+                })
+                .map_err(|error| error.to_string())
+            })?
+        } else {
+            ParlerTakes::default()
+        };
         let mut blocks = Vec::with_capacity(count);
         let mut spoken = 0;
         for (index, block) in parsed.blocks.iter().enumerate() {
@@ -83,10 +103,15 @@ pub async fn narrate_script(
             let audio = match store.cached(&key) {
                 Some(audio) => audio,
                 None => {
-                    let audio = app.state::<Engine>().with_speaker(|speaker| {
-                        narrate_block(speaker, &recipe, block, &pronunciations, index + 1)
-                            .map_err(|error| error.to_string())
-                    })?;
+                    let audio = if recipe.engine.id == PARLER_ENGINE_ID {
+                        narrate_block_from_takes(&takes, &recipe, block, &pronunciations, index + 1)
+                            .map_err(|error| error.to_string())?
+                    } else {
+                        app.state::<Engine>().with_speaker(|speaker| {
+                            narrate_block(speaker, &recipe, block, &pronunciations, index + 1)
+                                .map_err(|error| error.to_string())
+                        })?
+                    };
                     store.keep(key, audio.clone());
                     spoken += 1;
                     audio

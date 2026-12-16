@@ -112,12 +112,7 @@ impl ParlerSpeaker {
     /// Returns [`ParlerError::Missing`] when the folder has no model, or another
     /// [`ParlerError`] when a file does not load.
     pub fn open(files: &ParlerSpeakerFiles) -> Result<Self, ParlerError> {
-        let manifest = files.folder.join("manifest.json");
-        let bytes = std::fs::read(&manifest).map_err(|_| ParlerError::Missing)?;
-        let model_sha256 = {
-            use sha2::{Digest, Sha256};
-            format!("{:x}", Sha256::digest(&bytes))
-        };
+        let model_sha256 = parler_model_sha256(&files.folder)?;
         let tokenizer = TextTokenizer::open(&files.folder.join("tokenizer.json"))
             .map_err(|e| ParlerError::Tokenizer(e.to_string()))?;
         let model = ParlerModel::load(&files.onnx_runtime, &files.folder)
@@ -327,6 +322,26 @@ impl ParlerSpeaker {
             })
             .collect()
     }
+}
+
+/// The sha256 that a recipe names for a Parler-TTS model: the sha256 of its manifest, which
+/// names the sha256 of every model file. Reading it does not load the model.
+///
+/// # Parameters
+///
+/// - `folder`: the model folder.
+///
+/// # Returns
+///
+/// The sha256 in lower-case hex.
+///
+/// # Errors
+///
+/// Returns [`ParlerError::Missing`] when the folder has no manifest.
+pub fn parler_model_sha256(folder: &Path) -> Result<String, ParlerError> {
+    use sha2::{Digest, Sha256};
+    let bytes = std::fs::read(folder.join("manifest.json")).map_err(|_| ParlerError::Missing)?;
+    Ok(format!("{:x}", Sha256::digest(&bytes)))
 }
 
 /// The folder of an installed Parler-TTS model, if it holds a manifest.

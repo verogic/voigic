@@ -13,5 +13,5 @@ pub use locate_parler_use_case::locate_parler;
 pub use parler_description_mapper::parler_description;
 pub use parler_error::ParlerError;
 pub use parler_speaker_use_case::{
-    is_parler_folder, recipe_voice, ParlerLine, ParlerSpeaker, ParlerSpeakerFiles,
+    is_parler_folder, parler_model_sha256, recipe_voice, ParlerLine, ParlerSpeaker, ParlerSpeakerFiles,
 };

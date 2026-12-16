@@ -6,6 +6,9 @@ import type { VoiceAccent } from './voice-catalogue.algorithm'
 export const VOICE_DESIGNER_CONTENT = {
   untitled:        'Untitled',
   surprise:        'Surprise me',
+  engineLabel:     'Engine',
+  engineKokoro:    'Kokoro',
+  engineParler:    'Parler-TTS (experimental)',
   voicesLabel:     'Voices',
   designLabel:     'Voice',
   filterLabel:     'Show voices',

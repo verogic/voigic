@@ -1,4 +1,4 @@
-import { compactTransformers, SPEED_RANGE, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, type BlendEntry, type VoiceLanguage, type VoiceRecipe, type VoiceTransformers } from '@voigic/recipe-format'
+import { compactTransformers, SPEED_RANGE, VOICE_RECIPE_FORMAT, VOICE_RECIPE_FORMAT_V2, VOICE_RECIPE_FORMAT_V3, type BlendEntry, type ParlerVoice, type VoiceLanguage, type VoiceRecipe, type VoiceTransformers } from '@voigic/recipe-format'
 import { RECIPE_EXTENSION } from './recipe-file.policy'
 
 /** The weight of each voice, from 0 (not in the blend) to 1. */
@@ -12,6 +12,21 @@ export interface DesignedVoice {
   speed:         number
   /** The voice transformers, or none. */
   transformers?: VoiceTransformers
+  /** The engine: Kokoro when absent. */
+  engine?:       'parler-tts'
+  /** The Parler-TTS voice, kept when the engine changes back to Kokoro. */
+  parler?:       ParlerVoice
+}
+
+/** The Parler-TTS voice of a new design: a clear, close recording of Jon at a moderate pace. */
+export const START_PARLER_VOICE: ParlerVoice = {
+  speaker:        'Jon',
+  pitch:          0,
+  rate:           0,
+  expressiveness: 0,
+  reverberation:  3,
+  clarity:        3,
+  seed:           1,
 }
 
 /** The slowest and fastest speeds of a recipe. */
@@ -72,15 +87,16 @@ export function withWeight (blend: VoiceBlend, voice: string, weight: number): V
 }
 
 /**
- * Makes a voice recipe from the designer's state: `voigic.voice/1`, or `voigic.voice/2` when a
- * transformer changes the voice.
+ * Makes a voice recipe from the designer's state: `voigic.voice/1`, `voigic.voice/2` when a
+ * transformer changes the voice, or `voigic.voice/3` for Parler-TTS.
  *
  * @param voice - The designed voice.
  * @param modelSha256 - The sha256 of the engine's model file.
  * @returns The recipe.
- * @throws When the blend is empty.
+ * @throws When the blend of a Kokoro voice is empty.
  */
 export function recipeFromDesign (voice: DesignedVoice, modelSha256: string): VoiceRecipe {
+  if (voice.engine === 'parler-tts') return parlerRecipe(voice, modelSha256)
   const blend = blendEntries(voice.blend)
   if (blend.length === 0) throw new Error('the blend has no voice')
 
@@ -99,6 +115,24 @@ export function recipeFromDesign (voice: DesignedVoice, modelSha256: string): Vo
     : { format: VOICE_RECIPE_FORMAT_V2, ...base, transformers }
 }
 
+/** The `voigic.voice/3` recipe of a Parler-TTS design. Parler-TTS speaks English only. */
+function parlerRecipe (voice: DesignedVoice, modelSha256: string): VoiceRecipe {
+  const transformers = compactTransformers(voice.transformers)
+  const parler = voice.parler ?? START_PARLER_VOICE
+
+  return {
+    format:   VOICE_RECIPE_FORMAT_V3,
+    name:     voice.name.trim() === '' ? 'untitled voice' : voice.name.trim(),
+    engine:   { id: 'parler-tts', version: 'mini-1', modelSha256 },
+    blend:    [],
+    language: voice.language === 'en-us' ? 'en-us' : 'en-gb',
+    speed:    Math.round(Math.min(SPEED_RANGE.max, Math.max(SPEED_RANGE.min, voice.speed)) * 100) / 100,
+    ...(transformers !== undefined && { transformers }),
+    // A named speaker has their own gender; a voice without one needs it.
+    parler:   parler.speaker === undefined ? { ...parler, gender: parler.gender ?? 'female' } : { ...parler, gender: undefined },
+  }
+}
+
 /**
  * Reads the designer's state from a recipe.
  *
@@ -112,6 +146,7 @@ export function designFromRecipe (recipe: VoiceRecipe): DesignedVoice {
     language:     recipe.language,
     speed:        recipe.speed,
     transformers: compactTransformers(recipe.transformers),
+    ...((recipe.engine.id === 'parler-tts') && { engine: 'parler-tts', parler: recipe.parler }),
   }
 }
 

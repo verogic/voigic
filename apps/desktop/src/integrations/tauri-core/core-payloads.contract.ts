@@ -90,6 +90,19 @@ export interface EngineInfo {
   readyMs:     number
 }
 
+/** The result of the `parler_info` command: whether Parler-TTS is installed, without loading it. */
+export type ParlerInfo =
+  | { installed: false } |
+  {
+    installed:   true
+    engine:      'parler-tts'
+    version:     'mini-1'
+    modelSha256: string
+    speakers:    string[]
+    /** True when the DirectML build of ONNX Runtime is installed, so Parler-TTS runs on the graphics card. */
+    gpu:         boolean
+  }
+
 /** One block of a narration, as `narrate_script` describes it. Times are in seconds. */
 export interface NarrationBlock {
   index:     number

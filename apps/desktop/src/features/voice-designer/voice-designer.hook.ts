@@ -1,10 +1,10 @@
-import type { VoiceLanguage, VoiceRecipe, VoiceTransformers } from '@voigic/recipe-format'
-import { useCallback, useMemo, useState } from 'react'
+import type { ParlerVoice, VoiceLanguage, VoiceRecipe, VoiceTransformers } from '@voigic/recipe-format'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { callCore, callCoreBytes, pickRecipeToOpen, pickRecipeToSave, type EngineInfo } from '../../integrations/tauri-core'
+import { callCore, callCoreBytes, pickRecipeToOpen, pickRecipeToSave, type EngineInfo, type ParlerInfo } from '../../integrations/tauri-core'
 import { playWav, stopPlayback } from '../../shared/audio-playback'
 import { surpriseBlend } from './surprise-blend.algorithm'
-import { designFromRecipe, recipeFileName, recipeFromDesign, withWeight, type DesignedVoice, type VoiceBlend } from './voice-blend.algorithm'
+import { designFromRecipe, recipeFileName, recipeFromDesign, START_PARLER_VOICE, withWeight, type DesignedVoice, type VoiceBlend } from './voice-blend.algorithm'
 import { VOICE_DESIGNER_CONTENT as CONTENT } from './voice-designer.content'
 import { recipeNameOfFile } from './recipe-file.policy'
 
@@ -36,6 +36,11 @@ export interface VoiceDesigner {
   lastFirstMs:     number | null
   slots:           Partial<Record<CompareSlot, VoiceRecipe>>
   recipe:          VoiceRecipe | null
+  /** Whether Parler-TTS is installed, or null while voigic asks. */
+  parler:          ParlerInfo | null
+  /** Changes the engine: Kokoro, or the experimental Parler-TTS. */
+  setEngine:       (engine: 'kokoro' | 'parler-tts') => void
+  setParlerVoice:  (voice: ParlerVoice) => void
   setWeight:       (voice: string, weight: number) => void
   setLanguage:     (language: VoiceLanguage) => void
   setSpeed:        (speed: number) => void
@@ -69,15 +74,30 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
   const [speaking, setSpeaking] = useState(false)
   const [lastFirstMs, setLastFirstMs] = useState<number | null>(null)
   const [slots, setSlots] = useState<Partial<Record<CompareSlot, VoiceRecipe>>>({})
+  const [parler, setParler] = useState<ParlerInfo | null>(null)
+
+  useEffect(() => {
+    const ask = async (): Promise<void> => {
+      try {
+        setParler(await callCore<ParlerInfo>('parler_info'))
+      } catch {
+        setParler({ installed: false })
+      }
+    }
+    void ask()
+  }, [])
 
   const recipe = useMemo(() => {
-    if (engine === null) return null
+    const modelSha256 = voice.engine === 'parler-tts'
+      ? (parler?.installed === true ? parler.modelSha256 : null)
+      : engine?.modelSha256 ?? null
+    if (modelSha256 === null) return null
     try {
-      return recipeFromDesign(voice, engine.modelSha256)
+      return recipeFromDesign(voice, modelSha256)
     } catch {
       return null
     }
-  }, [voice, engine])
+  }, [voice, engine, parler])
 
   const change = useCallback((patch: (current: DesignedVoice) => DesignedVoice) => {
     setVoice(patch)
@@ -149,6 +169,13 @@ export function useVoiceDesigner (engine: EngineInfo | null, notify: (notice: De
     lastFirstMs,
     slots,
     recipe,
+    parler,
+    setEngine: (chosen) => {
+      change((current) => chosen === 'parler-tts'
+        ? { ...current, engine: 'parler-tts', parler: current.parler ?? START_PARLER_VOICE, language: current.language === 'en-us' ? 'en-us' : 'en-gb' }
+        : { ...current, engine: undefined })
+    },
+    setParlerVoice:  (parlerVoice) => { change((current) => ({ ...current, parler: parlerVoice })) },
     setWeight:       (id, weight) => { change((current) => ({ ...current, blend: withWeight(current.blend, id, weight) })) },
     setLanguage:     (language) => { change((current) => ({ ...current, language })) },
     setSpeed:        (speed) => { change((current) => ({ ...current, speed })) },
