@@ -18,7 +18,7 @@
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
-    "@verogic/react": "^0.24.0",
+    "@verogic/react": "^0.30.2",
     "@voigic/recipe-format": "^0.0.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
