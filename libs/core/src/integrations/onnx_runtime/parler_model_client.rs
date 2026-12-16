@@ -7,6 +7,7 @@ use ort::memory::{AllocationDevice, AllocatorType, MemoryInfo, MemoryType};
 use ort::session::Session;
 use ort::value::{DynValue, Tensor};
 
+use super::onnx_environment::shared_environment;
 use super::onnx_runtime_error::OnnxRuntimeError;
 
 /// The codebooks of the Parler-TTS audio codes: each frame has one code per codebook.
@@ -66,31 +67,6 @@ fn cache_names() -> Vec<String> {
         .collect()
 }
 
-/// Loads DirectML.dll from the folder of ONNX Runtime and keeps it loaded, so that ONNX Runtime
-/// uses this copy and not an older one from System32.
-#[cfg(windows)]
-fn preload_directml(onnx_runtime: &Path) {
-    // Beside ONNX Runtime, or where `voigic install onnxruntime-directml` puts it: the NuGet
-    // packages hold onnxruntime.dll in runtimes/win-x64/native and DirectML.dll in bin/x64-win.
-    let found = onnx_runtime.ancestors().skip(1).take(4).find_map(|folder| {
-        [
-            folder.join("DirectML.dll"),
-            folder.join("bin/x64-win/DirectML.dll"),
-        ]
-        .into_iter()
-        .find(|path| path.is_file())
-    });
-    if let Some(directml) = found {
-        // SAFETY: DirectML.dll is a plain library with no start-up code that depends on us.
-        if let Ok(library) = unsafe { libloading::Library::new(&directml) } {
-            std::mem::forget(library);
-        }
-    }
-}
-
-#[cfg(not(windows))]
-fn preload_directml(_onnx_runtime: &Path) {}
-
 /// The environment variable that turns on CoreML on macOS.
 pub const PARLER_DEVICE_VARIABLE: &str = "VOIGIC_PARLER_DEVICE";
 
@@ -124,11 +100,7 @@ impl ParlerModel {
             path: path.to_path_buf(),
             message,
         };
-        preload_directml(onnx_runtime);
-        let environment = ort::init_from(onnx_runtime)
-            .map_err(|e| load_error("ONNX Runtime", onnx_runtime, e.to_string()))?
-            .build()
-            .map_err(|e| load_error("ONNX Runtime", onnx_runtime, e.to_string()))?;
+        let environment = shared_environment(onnx_runtime)?;
         let gpu = ort::ep::directml::api().is_some();
         let coreml = !gpu && coreml_asked();
         let open = |name: &str, on_gpu: bool| -> Result<Session, OnnxRuntimeError> {
