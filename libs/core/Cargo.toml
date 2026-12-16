@@ -14,7 +14,7 @@ kind = "lib"
 # at build time, and the same onnxruntime.dll that kokoro-onnx uses gives the same numbers.
 # The directml feature adds the DirectML provider that Parler-TTS uses on Windows GPUs. It needs
 # the DirectML build of ONNX Runtime at run time; with any other build voigic uses the CPU.
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "directml"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "directml", "coreml"] }
 # Reads the Parler-TTS tokenizer.json; fancy-regex keeps it free of C libraries.
 tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
 serde = { version = "1", features = ["derive"] }

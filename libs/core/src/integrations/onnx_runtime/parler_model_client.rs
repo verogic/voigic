@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
+use ort::ep::coreml::{ComputeUnits, CoreML, ModelFormat};
 use ort::ep::directml::{DirectML, PerformancePreference};
 use ort::memory::{AllocationDevice, AllocatorType, MemoryInfo, MemoryType};
 use ort::session::Session;
@@ -27,6 +28,9 @@ const TEXT_PAD: i64 = 0;
 pub enum ParlerDevice {
     /// A graphics card, through DirectML.
     Gpu,
+    /// The graphics chip of a Mac, through CoreML. Experimental and untested: voigic uses it
+    /// only when `VOIGIC_PARLER_DEVICE` is `coreml`.
+    CoreMl,
     /// The processor.
     Cpu,
 }
@@ -87,6 +91,17 @@ fn preload_directml(onnx_runtime: &Path) {
 #[cfg(not(windows))]
 fn preload_directml(_onnx_runtime: &Path) {}
 
+/// The environment variable that turns on CoreML on macOS.
+pub const PARLER_DEVICE_VARIABLE: &str = "VOIGIC_PARLER_DEVICE";
+
+/// Whether the person asked for CoreML, on a Mac. It stays off by default until a measurement
+/// on a Mac shows that it is faster than the processor and sounds the same.
+fn coreml_asked() -> bool {
+    cfg!(target_os = "macos")
+        && std::env::var(PARLER_DEVICE_VARIABLE)
+            .is_ok_and(|value| value.eq_ignore_ascii_case("coreml"))
+}
+
 impl ParlerModel {
     /// Loads ONNX Runtime from its library file, then the model files. With the DirectML build
     /// of ONNX Runtime the decoder runs on the graphics card; otherwise it runs on the processor.
@@ -115,6 +130,7 @@ impl ParlerModel {
             .build()
             .map_err(|e| load_error("ONNX Runtime", onnx_runtime, e.to_string()))?;
         let gpu = ort::ep::directml::api().is_some();
+        let coreml = !gpu && coreml_asked();
         let open = |name: &str, on_gpu: bool| -> Result<Session, OnnxRuntimeError> {
             let path = folder.join(format!("{name}.onnx"));
             let mut builder = Session::builder(&environment)
@@ -134,12 +150,24 @@ impl ParlerModel {
                 builder = builder
                     .with_execution_providers([provider])
                     .map_err(|e| fail(e.to_string()))?;
+            } else if on_gpu && coreml {
+                // Full 32-bit accumulation: float16 arithmetic broke the voice in the spike.
+                let provider = CoreML::default()
+                    .with_model_format(ModelFormat::MLProgram)
+                    .with_compute_units(ComputeUnits::CPUAndGPU)
+                    .with_low_precision_accumulation_on_gpu(false)
+                    .build()
+                    .error_on_failure();
+                builder = builder
+                    .with_execution_providers([provider])
+                    .map_err(|e| load_error("Parler-TTS", &path, e.to_string()))?;
             }
             builder
                 .commit_from_file(&path)
                 .map_err(|e| load_error("Parler-TTS", &path, e.to_string()))
         };
-        let step = open("decoder_step", gpu)?;
+        let accelerated = gpu || coreml;
+        let step = open("decoder_step", accelerated)?;
         let step_inputs = step.inputs().iter().map(|i| i.name().to_string()).collect();
         let memory = |device| {
             MemoryInfo::new(device, 0, AllocatorType::Device, MemoryType::Default)
@@ -148,12 +176,14 @@ impl ParlerModel {
         let model = Self {
             text_encoder: open("text_encoder", false)?,
             prompt_embed: open("prompt_embed", false)?,
-            start: open("decoder_start", gpu)?,
+            start: open("decoder_start", accelerated)?,
             step,
             step_inputs,
-            dac: open("dac", gpu)?,
+            dac: open("dac", accelerated)?,
             device: if gpu {
                 ParlerDevice::Gpu
+            } else if coreml {
+                ParlerDevice::CoreMl
             } else {
                 ParlerDevice::Cpu
             },
@@ -172,7 +202,7 @@ impl ParlerModel {
     ///
     /// # Returns
     ///
-    /// [`ParlerDevice::Gpu`] or [`ParlerDevice::Cpu`].
+    /// [`ParlerDevice::Gpu`], [`ParlerDevice::CoreMl`] or [`ParlerDevice::Cpu`].
     pub fn device(&self) -> ParlerDevice {
         self.device
     }

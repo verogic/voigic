@@ -56,7 +56,7 @@ Last update: 2026-12-15 (milestone 4). The plan is the founder's `apps/voigic/de
   3. **Done:** narration with both engines (Parler makes every sentence first in batches; each sentence stops at its own length limit; directions change the rate steps; transformers apply after). A five-sentence story: 31 s with the model load.
   4. **Done:** the voice designer: an engine choice, the speaker list, male or female, 7-step sliders and a seed; narration in the window; `@voigic/recipe-format` version 3 types and schema.
   5. **Done (2026-12-16, the founder chose this over hosting):** `voigic install parler-tts` downloads the official files from Hugging Face and builds the model on the user's computer from the graphs and `weights-map.json` that ship with voigic (no hosted weights). The build is reproducible: the map pins the sha256 of each built file, and the check passed on a second build. `voigic install onnxruntime-directml` (Windows x64) from NuGet. The voice designer has an install card.
-  6. To do: `voigic doctor` for Parler; macOS and Linux GPU (CoreML, CUDA) later.
+  6. To do: `voigic doctor` for Parler; CUDA on Linux later. **CoreML (2026-12-16):** built as an opt-in (`VOIGIC_PARLER_DEVICE=coreml`, macOS only), not yet run on a Mac. To do when the founder has the Mac: time it against the processor and listen; make it the default only if it is faster and sounds the same, otherwise remove it.
 
 ## Decisions
 

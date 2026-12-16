@@ -149,7 +149,7 @@ impl ParlerSpeaker {
     /// The batch size.
     pub fn batch_size(&self) -> usize {
         match self.device() {
-            ParlerDevice::Gpu => 16,
+            ParlerDevice::Gpu | ParlerDevice::CoreMl => 16,
             ParlerDevice::Cpu => 4,
         }
     }
